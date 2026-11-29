@@ -335,50 +335,56 @@ const target = activePanel === loginPanel && loginMessage
     }
   }
 
-  async function checkStaffRole() {
-    try {
-      const { data, error } = await supabase.auth.getSession();
-
-      if (error || !data.session?.access_token) {
-        throw new Error('Session unavailable');
+  // A rejected token is not evidence that a user is an ordinary student.
+  let sessionRecovery = null;
+  function sessionRejected() {
+    const error = new Error('Session unavailable');
+    error.sessionRejected = true;
+    return error;
+  }
+  async function checkStaffRole(userId, isCurrent) {
+    const requestRole = session => fetch(`${config.url}/functions/v1/sifa-admin-api`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': config.anonKey
+      },
+      body: JSON.stringify({ action: 'whoami' }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session?.access_token || data.session.user.id !== userId) throw sessionRejected();
+    if (!isCurrent()) throw new Error('Account check superseded');
+    let response = await requestRole(data.session);
+    if (response.status === 401 && isCurrent()) {
+      // Share a single refresh between overlapping checks for the same user.
+      if (!sessionRecovery || sessionRecovery.userId !== userId) {
+        const pending = { userId, promise: supabase.auth.refreshSession() };
+        sessionRecovery = pending;
+        pending.promise.then(() => {
+          if (sessionRecovery === pending) sessionRecovery = null;
+        }, () => {
+          if (sessionRecovery === pending) sessionRecovery = null;
+        });
       }
-
-      const response = await fetch(
-        `${config.url}/functions/v1/sifa-admin-api`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${data.session.access_token}`,
-            'apikey': config.anonKey
-          },
-          body: JSON.stringify({ action: 'whoami' }),signal:AbortSignal.timeout(15000)
-        }
-      );
-
-      // Ordinary students do not have a staff role.
-      if (response.status === 403) {
-        return null;
+      const { data: refreshed, error: refreshError } = await sessionRecovery.promise;
+      if (refreshError) {
+        if (refreshError.status === 400 || refreshError.status === 401 || refreshError.status === 403 || refreshError.code === 'session_not_found' || refreshError.code === 'refresh_token_not_found' || refreshError.code === 'refresh_token_already_used') throw sessionRejected();
+        throw refreshError;
       }
-
-      if (!response.ok) {
-        throw new Error('Account role could not be verified.');
-      }
-
-      const result = await response.json();
-
-      if (
-        result.active === true &&
-        ['administrator', 'coordinator', 'finance_reviewer','instructor'].includes(result.role)
-      ) {
-        return result;
-      }
-
-      return null;
-    } catch (error) {
-      console.warn('SIFA staff-role check failed:', error);
-      throw error;
+      if (!refreshed.session?.access_token || refreshed.session.user.id !== userId) throw sessionRejected();
+      if (!isCurrent()) throw new Error('Account check superseded');
+      response = await requestRole(refreshed.session);
     }
+    if (response.status === 401) throw sessionRejected();
+    // Preserve the existing API contract for authenticated non-staff users.
+    if (response.status === 403) return null;
+    if (!response.ok) throw new Error('Account role could not be verified.');
+    const result = await response.json();
+    if (result.active === true && ['administrator', 'coordinator', 'finance_reviewer', 'instructor'].includes(result.role)) return result;
+    return null;
   }
 
   async function loadUser(user, noticeText) {
@@ -390,7 +396,33 @@ const target = activePanel === loginPanel && loginMessage
     dashboard.hidden=true; window.SIFAClearPhoto?.(); aidRecords=[];
     dashboard.removeAttribute('data-staff'); $('sifaStaffWorkspace').hidden=true;
     let staffRole;
-    try{staffRole=await checkStaffRole();}catch(e){if(currentUser?.id===user.id&&version===profileLoadVersion){loginPanel.hidden=true;signupPanel.hidden=true;showMessage('We could not verify your account type. Refresh this page to try again.','error');}return;}
+    const isCurrent = () => currentUser?.id === user.id && version === profileLoadVersion;
+    try {
+      staffRole = await checkStaffRole(user.id, isCurrent);
+    } catch (error) {
+      if (!isCurrent()) return;
+      console.warn('SIFA account verification failed:', error);
+      if (error.sessionRejected) {
+        // Keep the dashboard closed and clear only this browser's session.
+        // Do not revoke sessions on other devices.
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (!isCurrent()) return;
+          if (data.session?.user.id === user.id) {
+            const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+            if (signOutError) throw signOutError;
+          }
+        } catch (signOutError) {
+          console.warn('SIFA local sign-out failed:', signOutError);
+        }
+        if (isCurrent()) showLogin();
+      } else {
+        // A network or server failure does not prove the session is invalid.
+        hideMessage();
+        showLogin('Connection temporarily unavailable. Please try signing in again.', 'info');
+      }
+      return;
+    }
     if(currentUser?.id!==user.id||version!==profileLoadVersion)return;
     if(staffRole){
       dashboard.dataset.staff='true';loginPanel.hidden=true;signupPanel.hidden=true;dashboard.hidden=false;
@@ -604,6 +636,7 @@ if (error) {
       );
     } else {
       await loadUser(data.user);
+      if (dashboard.hidden || currentUser?.id !== data.user.id) return;
       showMessage(
         'Welcome to SIFA Global Institute! Your account has been created successfully.',
         'success'
@@ -798,6 +831,7 @@ showMessage('Your password has been changed successfully.','success');
 
     setTimeout(async () => {
         await loadUser(session.user);
+        if (dashboard.hidden || currentUser?.id !== session.user.id) return;
         $('sifaAccountGrid').hidden = false;
         openPasswordPanel(true);
     }, 0);
