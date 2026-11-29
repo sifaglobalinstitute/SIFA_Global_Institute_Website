@@ -226,7 +226,10 @@ body:has(#studentDashboard:not([hidden])) main>section:has(.portal-shell){paddin
    <div id="sifaEnrollmentStatus" class="sifa-state" role="status" aria-live="polite" style="margin-top:16px">Loading your enrollments…</div>
    <div id="sifaEnrollmentItems" class="sifa-enrollment-items"></div>
  </section>
-<section id="sifaApplicationPanel" class="sifa-detail-panel" hidden><h3>My Application</h3><p id="sifaApplicationSummary">Loading your application status…</p><div class="sifa-action-row"><a id="sifaApplyLink" class="btn btn-primary" href="apply.html">Apply / Continue Application</a><button type="button" class="btn btn-secondary" id="sifaCloseApplication">Back to Student Portal</button></div><div id="sifaApplicationStatusDetail" style="margin-top:18px"></div></section>
+<section id="sifaApplicationPanel" class="sifa-detail-panel" aria-labelledby="sifaAppTitle" hidden><div class="sifa-app-hero"><div><span class="sifa-app-kicker">SIFA DIGITAL CAMPUS / ADMISSIONS</span><h3 id="sifaAppTitle">My Application</h3><p id="sifaApplicationSummary">Track your application and admission status.</p></div><span id="sifaAppBadge" class="sifa-app-badge" role="status">Loading…</span></div>
+<div class="sifa-app-metrics" aria-label="Application overview">
+<div><span>Application status</span><strong id="sifaAppStatus">Loading…</strong></div><div><span>Latest program</span><strong id="sifaAppProgram">—</strong></div><div><span>Admissions</span><strong id="sifaAppAdmissions">Checking…</strong></div><div><span>Next step</span><strong id="sifaAppNext">Checking…</strong></div></div>
+<div class="sifa-app-journey"><h4>Application journey</h4><ol id="sifaAppJourney"><li>Choose program</li><li>Submit application</li><li>Admission review</li><li>Decision</li></ol><p id="sifaAppJourneyNote"></p></div><div class="sifa-action-row"><a id="sifaApplyLink" class="btn btn-primary" href="apply.html">Apply / Continue Application</a><button type="button" class="btn btn-secondary" id="sifaCloseApplication">Back to Student Portal</button></div><div id="sifaApplicationStatusDetail" style="margin-top:18px"></div></section>
 <div class="dashboard-grid" id="sifaAccountGrid" hidden>
 <section class="account-card" id="my-account"><div class="sifa-view-heading"><h3>My Account</h3><button type="button" class="btn btn-secondary" id="sifaCloseAccount">Back to Student Portal</button></div><p>Manage your student profile and account security. Your saved personal details will be used to help complete new applications.</p>
 <div class="sifa-profile-heading"><div id="accountProfileInitials" class="sifa-profile-initials" aria-hidden="true">S</div><div><small>SIFA DIGITAL CAMPUS · STUDENT PROFILE</small><h4 id="accountProfileName">Student</h4><p>Your personal information and account security</p></div></div><div class="account-section-label">Account overview</div><div class="account-grid">
@@ -454,7 +457,7 @@ body:has(#studentDashboard:not([hidden])) main>section:has(.portal-shell){paddin
 
 <section class="application-card" id="my-application" hidden><p id="applicationNote" role="status">Your application information will appear here after you submit it.</p>
 <input type="hidden" id="currentApplicationId" value="">
-<div id="applicationEmpty" class="empty-state">No application has been submitted.</div><div id="applicationHistory" class="history-list"></div>
+<div id="applicationEmpty" class="empty-state">No application has been submitted.</div><h4 id="sifaAppHistoryTitle" hidden>Application history</h4><div id="applicationHistory" class="history-list"></div>
 </section>
 
 <section class="classroom-launch" id="my-classroom" hidden aria-labelledby="classroomTitle">

@@ -1,5 +1,5 @@
 (()=>{
- const cfg=window.SIFA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id),msg=(t,type="")=>{$("cmMessage").textContent=t;$("cmMessage").className="cm-msg"+(type?" "+type:"")};
+ const cfg=window.SIFA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id),msg=(t,type="")=>{if(t==='Please sign in to continue.' && !$("cmLogin").hidden){t="";type="";}$("cmMessage").textContent=t;$("cmMessage").className="cm-msg"+(type?" "+type:"")};
  if(!window.supabase||!cfg.url||!cfg.anonKey){msg("Supabase is not configured.","error");return}
  
 const sb = window.supabase.createClient(
@@ -8,7 +8,39 @@ const sb = window.supabase.createClient(
   window.SIFA_AUTH_OPTIONS
 );
 
- async function api(action,payload={}){const {data}=await sb.auth.getSession(),token=data.session?.access_token;if(!token)throw Error("Please sign in again.");const r=await fetch(`${cfg.url}/functions/v1/sifa-classroom-api`,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.anonKey,"Authorization":`Bearer ${token}`},body:JSON.stringify({action,...payload})});const b=await r.json().catch(()=>({}));if(!r.ok)throw Error(b.error||"Classroom request failed.");return b}
+ // Session recovery: only retry the read-only identity check, never a write.
+ let recoveryInFlight=null;
+ const sessionReturnMessage='Please sign in to continue.';
+ function sessionFailure(){const e=new Error(sessionReturnMessage);e.sifaSessionEnded=true;return e;}
+ function showSignedOut(){$('cmWorkspace').hidden=true;$('cmLogin').hidden=false;$('cmMaterials').replaceChildren();form.reset();syncType(); msg('');}
+ async function endRejectedSession(userId){
+   const {data}=await sb.auth.getSession();
+   if(data.session && data.session.user.id!==userId)return;
+   showSignedOut();
+   try{const {error}=await sb.auth.signOut({scope:'local'});if(error)console.warn('SIFA local sign-out could not be confirmed:',error.message);}catch(e){console.warn('SIFA local sign-out failed:',e.message);}
+ }
+ async function api(action,payload={}){
+   const {data,error}=await sb.auth.getSession();
+   if(error)throw error;
+   const initial=data.session;
+   if(!initial?.access_token){showSignedOut();throw sessionFailure();}
+   const request=token=>fetch(`${cfg.url}/functions/v1/sifa-classroom-api`,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,Authorization:`Bearer ${token}`},body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(20000)});
+   let r=await request(initial.access_token);
+   if(r.status===401 && action==='list-staff'){
+     if(!recoveryInFlight)recoveryInFlight=sb.auth.refreshSession().finally(()=>{recoveryInFlight=null;});
+     const refreshed=await recoveryInFlight;
+     if(refreshed.error && (refreshed.error.status===0 || refreshed.error.status>=500 || refreshed.error.name==='AuthRetryableFetchError'))throw refreshed.error;
+     const next=refreshed.data?.session;
+     if(next?.user.id===initial.user.id && next.access_token)r=await request(next.access_token);
+   }
+   if(r.status===401){await endRejectedSession(initial.user.id);throw sessionFailure();}
+   const b=await r.json().catch(()=>({}));
+   if(!r.ok)throw Error(b.error||'The request could not be completed.');
+   const latest=await sb.auth.getSession();
+   if(latest.data.session?.user.id!==initial.user.id)throw sessionFailure();
+   return b;
+ }
+
  function btn(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.className=primary?"btn btn-primary":"btn btn-secondary";b.textContent=label;b.addEventListener("click",fn);return b}
  const form=$('cmUploadForm');
  function syncType(){const type=form.elements.material_type.value;const link=['live','link'].includes(type),notice=type==='admission_notice';$('cmFileField').hidden=link||notice;form.elements.file.required=!link&&!notice;$('cmUrlField').hidden=!link;form.elements.resource_url.required=link;form.elements.description.required=notice;}
@@ -66,7 +98,7 @@ const sb = window.supabase.createClient(
     };
   }
   $("cmLoginForm").addEventListener("submit",sifaAuthLoading("Signing in…", async ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget);try{msg("Signing in…");const {error}=await sb.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});if(error)throw error;await update()}catch(e){msg(e.message||"Sign in failed.","error")}}, () => msg('Unable to sign in right now. Please try again.', 'error')));
- async function update(){const {data}=await sb.auth.getSession();if(!data.session){$("cmLogin").hidden=false;$("cmWorkspace").hidden=true;return}try{const b=await api("list-staff");const user=data.session.user;const name=String(user.user_metadata?.full_name||user.user_metadata?.name||"").trim();$("cmIdentity").textContent=name||"Staff member — name not set";$("cmStaffEmail").textContent=user.email||"";$("cmStaffRole").textContent=String(b.role||"Staff").replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());$("cmStaffAvatar").textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase():"S";$("cmLogin").hidden=true;$("cmWorkspace").hidden=false;msg(`Staff access verified. Role: ${b.role}.`,"success");await loadPrograms();renderList(b.items);await renderResources()}catch(e){$("cmLogin").hidden=false;$("cmWorkspace").hidden=true;msg(e.message,"error")}}
+ let uiQueue=Promise.resolve();function update(){uiQueue=uiQueue.catch(()=>{}).then(refreshUI);return uiQueue;} async function refreshUI(){const {data}=await sb.auth.getSession();if(!data.session){showSignedOut();return}try{const b=await api("list-staff");const user=data.session.user;const name=String(user.user_metadata?.full_name||user.user_metadata?.name||"").trim();$("cmIdentity").textContent=name||"Staff member — name not set";$("cmStaffEmail").textContent=user.email||"";$("cmStaffRole").textContent=String(b.role||"Staff").replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());$("cmStaffAvatar").textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase():"S";$("cmLogin").hidden=true;$("cmWorkspace").hidden=false;msg(`Staff access verified. Role: ${b.role}.`,"success");await loadPrograms();renderList(b.items);await renderResources()}catch(e){$("cmLogin").hidden=false;$("cmWorkspace").hidden=true;if(e.sifaSessionEnded)msg("");else msg(e.message,"error")}}
  function renderList(items){const host=$("cmMaterials");host.replaceChildren();if(!items?.length){host.textContent="No PDF materials yet. Create a resource using the form above.";return}for(const item of items){const card=document.createElement("article");card.className="cm-item";const h=document.createElement("h3");h.textContent=item.title;card.append(h);const p=document.createElement("p");p.textContent=`${item.program} · ${typeLabel[item.material_type]||item.material_type} · ${Math.max(1,Math.round(item.byte_size/1024))} KB`;card.append(p);if(item.description){const d=document.createElement("p");d.textContent=item.description;card.append(d)}const status=document.createElement("p");status.className="cm-small";status.textContent=item.published?"Published to eligible students":"Draft — not visible to students";card.append(status);const actions=document.createElement("div");actions.className="cm-actions";actions.append(btn(item.published?"Unpublish":"Publish",async()=>{try{await api("set-published",{id:item.id,published:!item.published});msg(item.published?"Material unpublished.":"Material published.","success");await load()}catch(e){msg(e.message,"error")}},true));actions.append(btn("Delete permanently",async()=>{if(!confirm(`Permanently delete “${item.title}” and its PDF?`))return;try{await api("delete",{id:item.id});msg("Material and file deleted.","success");await load()}catch(e){msg(e.message,"error")}}));card.append(actions);host.append(card)}}
  $("cmUploadForm").addEventListener("submit",async ev=>{ev.preventDefault();const f=new FormData(ev.currentTarget),file=f.get("file");const type=String(f.get('material_type'));if(['live','link','admission_notice'].includes(type)){const button=$('cmUploadButton');button.disabled=true;try{await api('create-resource',{title:String(f.get('title')),program:String(f.get('program')),resource_type:type,resource_url:String(f.get('resource_url')||''),description:String(f.get('description')||''),published:f.get('published')==='on'});msg('Resource saved successfully.','success');form.reset();syncType();await load();}catch(e){msg(e.message,'error')}finally{button.disabled=false;}return;}if(!(file instanceof File)||!file.size){msg("Choose a PDF file first.","error");return}if(file.size>20*1024*1024){msg("This PDF is larger than 20 MB. Compress it and try again.","error");return}if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){msg("Only PDF files are allowed.","error");return}
  const button=$("cmUploadButton");button.disabled=true;button.textContent="Uploading…";
@@ -93,5 +125,5 @@ $("cmRefresh").addEventListener("click", async () => {
     msg(error.message || "Failed to refresh materials.", "error");
   }
 });
-$("cmSignOut").addEventListener("click",async()=>{await sb.auth.signOut();await update();msg("Signed out.","success")});sb.auth.onAuthStateChange(()=>setTimeout(update,0));update();
+$("cmSignOut").addEventListener("click",async()=>{const {error}=await sb.auth.signOut({scope:"local"});if(error){msg("Could not sign out. Please try again.","error");return;}await update();msg("")});sb.auth.onAuthStateChange(event=>{if(event!=="TOKEN_REFRESHED")setTimeout(update,0)});update();
 })();

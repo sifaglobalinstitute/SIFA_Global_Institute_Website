@@ -510,6 +510,24 @@
 
 
 .ai-message.assistant a{color:#075b9c!important;text-decoration:underline!important;font-weight:600;overflow-wrap:anywhere}.ai-message.assistant hr{border:0;border-top:1px solid #c4d7e3;margin:12px 0}.ai-message.assistant blockquote{margin:8px 0;padding-left:12px;border-left:3px solid #16834c}.ai-message.assistant p{margin:6px 0}.ai-message.assistant li{margin:3px 0}
+
+/* SIFA AI — message composer */
+.ai-page .ai-input-shell{margin-top:10px;border:1px solid #cbd9e8;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(16,46,82,.07);overflow:hidden}
+.ai-page .ai-input-shell:focus-within{border-color:#16834c;box-shadow:0 0 0 3px rgba(22,131,76,.12)}
+.ai-input-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(120deg,#edf4fc,#edf8f1);border-bottom:1px solid #dce6ef}
+.ai-input-badge{color:#102e52;font-size:13px;font-weight:800;letter-spacing:.05em}
+.ai-input-hint{font-size:12px;color:#52677f}
+.ai-page #aiForm #question{display:block;min-height:120px;max-height:360px;border:0;border-radius:0;background:#fff;padding:16px;box-shadow:none;font-size:16px;resize:vertical;margin:0}
+.ai-page #aiForm #question:focus{outline:none;box-shadow:none}
+.ai-form-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #e3ebf4}
+.ai-form-note{color:#52677f;font-size:13px;line-height:1.5;flex:1 1 240px}
+.ai-page #aiForm .ai-actions{margin:0;align-items:center;gap:8px}
+.ai-page #aiForm .ai-ask{background:#16834c;color:white;border-radius:12px;min-height:44px}
+.ai-page #aiForm .ai-ask:hover{background:#11683c}
+.ai-page #aiForm .ai-ask:disabled{opacity:.65;cursor:wait}
+.ai-page #aiForm .ai-clear{background:#edf3f8;color:#102e52;border-radius:12px;min-height:44px}
+.ai-page #aiForm button:focus-visible{outline:3px solid #16834c;outline-offset:2px}
+@media(max-width:700px){.ai-input-top{padding:10px 12px}.ai-form-toolbar{padding:12px;align-items:stretch}.ai-page #aiForm .ai-actions{width:100%;flex-wrap:wrap}.ai-page #aiForm .ai-actions button{flex:1 1 130px}.ai-input-hint{display:none}}
 </style>
 <link rel="icon" type="image/png" href="assets/sifa-logo.png">
 <link rel="canonical" href="https://sifaglobalinstitute.pages.dev/ai-support.html">
@@ -586,15 +604,43 @@
 </div>
 </div>
 <form class="ai-form" id="aiForm">
-<label for="question">Ask SIFA AI anything about SIFA or its learning areas</label>
-<textarea id="question" maxlength="4000" placeholder="Type your question here..."></textarea>
-<p class="ai-status">Online questions and recent conversation may be sent to an external AI provider. Do not enter passwords, payment credentials, identity documents or private student records.</p>
-<div class="ai-actions">
-<button class="ai-ask" type="submit">Ask SIFA AI</button>
-<button class="ai-clear" id="clearQuestion" type="button">Clear conversation</button>
-</div>
-<div class="ai-status">SIFA AI provides educational guidance using institutional reference answers and an online assistant. For official SIFA decisions or private records, contact SIFA directly.</div>
-<div aria-live="polite" class="ai-answer" id="aiAnswer"></div>
+  <label for="question">Ask SIFA AI anything about SIFA or its learning areas</label>
+
+  <div class="ai-input-shell">
+    <div class="ai-input-top">
+      <span class="ai-input-badge">SIFA AI</span>
+      <span class="ai-input-hint">Press Enter to send • Shift + Enter for a new line</span>
+    </div>
+
+    <textarea
+      id="question"
+      maxlength="4000"
+      placeholder="Type your question here... For example: What courses does SIFA offer?"
+    ></textarea>
+
+    <div class="ai-form-toolbar">
+      <div class="ai-form-note">
+        You can ask about courses, fees, scholarships, certificates, applications, and learning support.
+      </div>
+
+      <div class="ai-actions">
+        <button class="ai-ask" type="submit">Ask SIFA AI</button>
+        <button class="ai-clear" id="clearQuestion" type="button">Clear conversation</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="ai-status">
+    Online questions and recent conversation may be sent to an external AI provider.
+    Do not enter passwords, payment credentials, identity documents or private student records.
+  </p>
+
+  <div class="ai-status">
+    SIFA AI provides educational guidance using institutional reference answers and an online assistant.
+    For official SIFA decisions or private records, contact SIFA directly.
+  </div>
+
+  <div aria-live="polite" class="ai-answer" id="aiAnswer"></div>
 </form>
 </div>
 </div>
@@ -1325,9 +1371,12 @@ document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden") clearSifaChatBeforeLeaving();
 });
 
-// Allow Ctrl+Enter to submit the question quickly.
+// Enter sends; Shift+Enter inserts a newline. Respect IME composition.
 document.getElementById("question").addEventListener("keydown",function(e){
-  if(e.ctrlKey && e.key==="Enter"){e.preventDefault();document.getElementById("aiForm").requestSubmit();}
+  if(e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
+    e.preventDefault();
+    if(!e.repeat && !aiIsResponding) aiForm.requestSubmit();
+  }
 });
 </script>
 <script src="script.js"></script>

@@ -1,5 +1,5 @@
 (() => {
- const cfg=window.SIFA_SUPABASE_CONFIG||{};const $=id=>document.getElementById(id);const msg=(text,type='')=>{const el=$('adminMessage');el.textContent=text;el.className='admin-message'+(type?' '+type:'');el.setAttribute('role',type==='error'?'alert':'status');if(type==='error')el.scrollIntoView({block:'center',behavior:'smooth'});};
+ const cfg=window.SIFA_SUPABASE_CONFIG||{};const $=id=>document.getElementById(id);const msg=(text,type='')=>{const el=$('adminMessage');if(text==='Please sign in to continue.' && !$('loginCard').classList.contains('hidden')){text='';type='';}el.textContent=text;el.className='admin-message'+(type?' '+type:'');el.setAttribute('role',type==='error'?'alert':'status');if(type==='error')el.scrollIntoView({block:'center',behavior:'smooth'});};
  if(!window.supabase||!cfg.url||!cfg.anonKey){msg('Supabase client is not configured.','error');return;}
  
 const sb = window.supabase.createClient(
@@ -10,7 +10,39 @@ const sb = window.supabase.createClient(
 let session = null;
 let currentRole = "";
 
- async function api(action,payload={}){const {data}=await sb.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error('Please sign in again.');const r=await fetch(`${cfg.url}/functions/v1/sifa-admin-api`,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':`Bearer ${token}`},body:JSON.stringify({action,...payload})});const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||'The request failed.');return b;}
+ // Session recovery: only retry the read-only identity check, never a write.
+ let recoveryInFlight=null;
+ const sessionReturnMessage='Please sign in to continue.';
+ function sessionFailure(){const e=new Error(sessionReturnMessage);e.sifaSessionEnded=true;return e;}
+ function showSignedOut(){$('console').classList.add('hidden');$('loginCard').classList.remove('hidden');currentRole='';session=null;setQuoteAccess(false);loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id).replaceChildren();$('staffWelcome').textContent='Staff Administration Portal'; msg('');}
+ async function endRejectedSession(userId){
+   const {data}=await sb.auth.getSession();
+   if(data.session && data.session.user.id!==userId)return;
+   showSignedOut();
+   try{const {error}=await sb.auth.signOut({scope:'local'});if(error)console.warn('SIFA local sign-out could not be confirmed:',error.message);}catch(e){console.warn('SIFA local sign-out failed:',e.message);}
+ }
+ async function api(action,payload={}){
+   const {data,error}=await sb.auth.getSession();
+   if(error)throw error;
+   const initial=data.session;
+   if(!initial?.access_token){showSignedOut();throw sessionFailure();}
+   const request=token=>fetch(`${cfg.url}/functions/v1/sifa-admin-api`,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,Authorization:`Bearer ${token}`},body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(20000)});
+   let r=await request(initial.access_token);
+   if(r.status===401 && action==='whoami'){
+     if(!recoveryInFlight)recoveryInFlight=sb.auth.refreshSession().finally(()=>{recoveryInFlight=null;});
+     const refreshed=await recoveryInFlight;
+     if(refreshed.error && (refreshed.error.status===0 || refreshed.error.status>=500 || refreshed.error.name==='AuthRetryableFetchError'))throw refreshed.error;
+     const next=refreshed.data?.session;
+     if(next?.user.id===initial.user.id && next.access_token)r=await request(next.access_token);
+   }
+   if(r.status===401){await endRejectedSession(initial.user.id);throw sessionFailure();}
+   const b=await r.json().catch(()=>({}));
+   if(!r.ok)throw Error(b.error||'The request could not be completed.');
+   const latest=await sb.auth.getSession();
+   if(latest.data.session?.user.id!==initial.user.id)throw sessionFailure();
+   return b;
+ }
+
  function button(label,handler,cls='btn btn-secondary'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',handler);return b;}
 
  // Shared, accessible institutional workflow dialog. No HTML interpolation.
@@ -40,11 +72,23 @@ let currentRole = "";
  function fold(title,child){const d=el('details',undefined,'staff-record');d.append(el('summary',title),child);return d;}
  const sectionMap={applications:'refreshApps',scholarships:'refreshScholarships',enrollments:'refreshEnrollments',certificates:'refreshCertificates',receipts:'refreshReceipts'};
  let activeSection='applications';let loadedCounts={};
- function filterRecords(){const q=$('staffSearch').value.trim().toLowerCase(),status=$('staffStatus').value;const panel=$('admin-'+activeSection);if(!panel)return;for(const c of panel.querySelectorAll('[data-search]'))c.hidden=!(c.dataset.search.includes(q)&&(!status||c.dataset.status===status));}
- function sectionOptions(){const panel=$('admin-'+activeSection),select=$('staffStatus'),prev=select.value;select.replaceChildren(new Option('All statuses',''));for(const x of new Set([...panel.querySelectorAll('[data-status]')].map(n=>n.dataset.status).filter(Boolean)))select.add(new Option(pretty(x),x));select.value=[...select.options].some(o=>o.value===prev)?prev:'';filterRecords();}
- function selectSection(id){const target=$('admin-'+id);if(!target||target.classList.contains('hidden'))return;activeSection=id;for(const a of document.querySelectorAll('.sifa-shortcuts a')){const panel=$(a.hash.slice(1));if(panel)panel.style.display=panel===target?'':'none';a.setAttribute('aria-current',String(panel===target));}$('staffSearch').value='';$('staffStatus').value='';$('staffRefresh').disabled=!sectionMap[id];$('staffSearch').disabled=!sectionMap[id];$('staffStatus').disabled=!sectionMap[id];sectionOptions();}
- function count(id,n){loadedCounts[id]=n;const host=$('staffKpis');host.replaceChildren();for(const [key,value] of Object.entries(loadedCounts)){const card=el('div',undefined,'staff-kpi');card.append(el('strong',value),el('small',pretty(key)+' · loaded'));host.append(card);}if(activeSection===id)sectionOptions();}
- document.querySelectorAll('.sifa-shortcuts a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();selectSection(a.hash.slice(7));}));$('staffSearch').addEventListener('input',filterRecords);$('staffStatus').addEventListener('change',filterRecords);$('staffRefresh').addEventListener('click', async () => {
+ const statusOptions={applications:['submitted','under_review','needs_information','accepted','rejected','withdrawn'],scholarships:['pending','approved','rejected'],enrollments:['pending_payment','active','suspended','completed','cancelled'],receipts:['pending_review','approved','rejected'],certificates:[]};
+ const sectionLabels={applications:'Applications',scholarships:'Scholarships',enrollments:'Enrollments',certificates:'Certificates',receipts:'Receipts'};
+ function filterRecords(){
+   const q=$('staffSearch').value.trim().toLowerCase(),status=$('staffStatus').value,panel=$('admin-'+activeSection);if(!panel)return;
+   const records=[...panel.querySelectorAll('[data-search]')];
+   for(const c of records)c.hidden=!(c.dataset.search.includes(q)&&(!status||c.dataset.status===status));
+   panel.querySelectorAll('[data-program], [data-sifa-receipt-group]').forEach(folder=>{const children=[...folder.querySelectorAll('[data-search]')];folder.hidden=children.length>0&&!children.some(c=>!c.hidden);if((q||status)&&!folder.hidden)folder.open=true;});
+   let note=panel.querySelector('[data-sifa-filter-note]');if(!note){note=el('p','','small-muted');note.dataset.sifaFilterNote='';note.setAttribute('role','status');panel.append(note);}
+   const visible=records.filter(c=>!c.hidden).length;
+   note.textContent=loadedCounts[activeSection]===null?'Records could not be loaded. Use Refresh section to try again.':(q||status)?(visible?`${visible} matching loaded record(s).`:'No matching loaded records.') : '';
+   note.hidden=!note.textContent;
+ }
+ function sectionOptions(){const panel=$('admin-'+activeSection),select=$('staffStatus'),prev=select.value;if(!panel)return;select.replaceChildren(new Option('All statuses',''));for(const x of new Set([...(statusOptions[activeSection]||[]),...Array.from(panel.querySelectorAll('[data-status]'),n=>n.dataset.status).filter(Boolean)]))select.add(new Option(pretty(x),x));select.value=[...select.options].some(o=>o.value===prev)?prev:'';select.disabled=!sectionMap[activeSection]||select.options.length<2;filterRecords();}
+ function selectSection(id,scroll=false){const target=$('admin-'+id);if(!target||target.classList.contains('hidden'))return;activeSection=id;for(const a of document.querySelectorAll('.sifa-shortcuts a')){const panel=$(a.hash.slice(1));if(panel)panel.style.display=panel===target?'':'none';a.setAttribute('aria-current',String(panel===target));}$('staffSearch').value='';$('staffStatus').value='';$('staffRefresh').disabled=!sectionMap[id];$('staffSearch').disabled=!sectionMap[id];$('staffSearch').placeholder=sectionMap[id]?'Search loaded '+(sectionLabels[id]||id).toLowerCase():'Search not available for this section';sectionOptions();if(scroll){const header=document.querySelector('header');target.style.scrollMarginTop=(Math.max(0,header?.getBoundingClientRect().height||0)+16)+'px';target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+ function count(id,n){if(!currentRole||!session)return;loadedCounts[id]=n;const host=$('staffKpis');host.replaceChildren();for(const key of Object.keys(sectionMap)){if(!Object.hasOwn(loadedCounts,key))continue;const value=loadedCounts[key],card=el('button',undefined,'staff-kpi');card.type='button';card.style.cssText='text-align:left;cursor:pointer;font:inherit;color:inherit';card.append(el('strong',value===null?'—':value),el('small',sectionLabels[key]+(value===null?' · unavailable':' · loaded')));card.setAttribute('aria-label','View '+sectionLabels[key]+(value===null?', unavailable':', '+value+' loaded'));card.addEventListener('click',()=>selectSection(key,true));host.append(card);}if(activeSection===id)sectionOptions();}
+ function sectionFailed(id,error){if(!currentRole||!session||error.sifaSessionEnded)return;console.warn('SIFA section load failed:',id,error.message);count(id,null);const host=$(id);host.replaceChildren(el('p','Unable to load '+sectionLabels[id].toLowerCase()+'. Please refresh this section.','staff-empty'));sectionOptions();}
+ document.querySelectorAll('.sifa-shortcuts a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();selectSection(a.hash.slice(7),true);}));$('staffSearch').addEventListener('input',filterRecords);$('staffStatus').addEventListener('change',filterRecords);$('staffRefresh').addEventListener('click', async () => {
     const button = $('staffRefresh');
     const loaders = {
         applications: loadApps,
@@ -126,7 +170,7 @@ let currentRole = "";
    host.append(intro);
    for (const [key,title,color,bg] of groups) {
      const records = rows.filter(r => key==='other' ? !['pending_review','approved','rejected'].includes(r.status) : r.status===key);
-     const folder = make('details'); folder.open = key==='pending_review';
+     const folder = make('details'); folder.dataset.sifaReceiptGroup=''; folder.open = key==='pending_review';
      Object.assign(folder.style,{border:'1px solid #d6e2ed',borderRadius:'12px',margin:'12px 0',overflow:'hidden'});
      const summary = make('summary', `${title} (${records.length})`);
      Object.assign(summary.style,{background:bg,color,padding:'16px',fontWeight:'700',cursor:'pointer'});
@@ -249,12 +293,12 @@ async function loadEnrollments() {
       "success"
     );
   } catch (error) {
-    msg(error.message || "Failed to load enrollments.", "error");
+    sectionFailed("enrollments",error);
   }
 }
 
- async function loadApps(){try{msg('Loading applications…');const b=await api('list_applications');renderApps(b.items);msg(`Loaded ${b.items?.length||0} applications.`,'success');}catch(e){msg(e.message,'error');}}
- async function loadReceipts(){try{msg('Loading payment receipts…');const b=await api('list_receipts');renderReceipts(b.items);count('receipts',b.items?.length||0);msg(`Loaded ${b.items?.length||0} receipts.`,'success');}catch(e){msg(e.message,'error');}}
+ async function loadApps(){try{msg('Loading applications…');const b=await api('list_applications');renderApps(b.items);msg(`Loaded ${b.items?.length||0} applications.`,'success');}catch(e){sectionFailed('applications',e);}}
+ async function loadReceipts(){try{msg('Loading payment receipts…');const b=await api('list_receipts');renderReceipts(b.items);count('receipts',b.items?.length||0);msg(`Loaded ${b.items?.length||0} receipts.`,'success');}catch(e){sectionFailed('receipts',e);}}
  
 async function loadScholarships() {
   try {
@@ -291,7 +335,7 @@ async function loadScholarships() {
 
     count('scholarships',items.length);msg(`Loaded ${items.length} scholarship requests.`, 'success');
   } catch (error) {
-    msg(error.message || 'Could not load scholarships.', 'error');
+    sectionFailed('scholarships',error);
   }
 }
 
@@ -323,7 +367,7 @@ async function loadCertificates() {
 
     count('certificates',items.length);msg(`Loaded ${items.length} certificates.`, 'success');
   } catch (error) {
-    msg(error.message || 'Could not load certificates.', 'error');
+    sectionFailed('certificates',error);
   }
 }
 
@@ -423,7 +467,7 @@ async function loadCertificates() {
     }
   });
 
- let uiQueue=Promise.resolve();function updateUI(){uiQueue=uiQueue.catch(()=>{}).then(refreshUI);return uiQueue;} async function refreshUI(){enrollmentNotices.clear();const {data}=await sb.auth.getSession();session=data.session;if(!session){currentRole='';loadedCounts={};$('staffKpis').replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';for(const id of Object.keys(sectionMap))$(id).replaceChildren();setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');return;} $('console').classList.add('hidden');currentRole='';loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id).replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';try{const me=await api('whoami');currentRole=me.role;const name=String(me.full_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||'').trim();$('staffIdentity').textContent=name||'Staff member — name not set';$('staffWelcome').textContent=name?'Welcome, '+name:'Staff Administration Portal';$('staffRole').textContent=pretty(currentRole);$('staffEmail').textContent=session.user.email||'';$('staffAvatar').textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'S';setQuoteAccess(currentRole==='administrator');}catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=['administrator','coordinator'].includes(currentRole),canFinance=['administrator','finance_reviewer'].includes(currentRole),canEnroll=['administrator','coordinator','finance_reviewer'].includes(currentRole),canScholar=['administrator','coordinator'].includes(currentRole),canCert=['administrator','coordinator'].includes(currentRole);const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!['administrator','coordinator','instructor'].includes(currentRole));for(const a of document.querySelectorAll('.sifa-shortcuts a'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a:not(.hidden)')];if(allowed.length)selectSection(allowed.some(a=>a.hash==='#admin-'+activeSection)?activeSection:allowed[0].hash.slice(7));$('staffSearch').disabled=!allowed.length||!sectionMap[activeSection];$('staffStatus').disabled=$('staffSearch').disabled;$('staffRefresh').disabled=$('staffSearch').disabled;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());await Promise.all(jobs);}
+ let uiQueue=Promise.resolve();function updateUI(){uiQueue=uiQueue.catch(()=>{}).then(refreshUI);return uiQueue;} async function refreshUI(){enrollmentNotices.clear();const {data}=await sb.auth.getSession();session=data.session;if(!session){msg('');currentRole='';loadedCounts={};$('staffKpis').replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';for(const id of Object.keys(sectionMap))$(id).replaceChildren();setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');return;} $('console').classList.add('hidden');currentRole='';loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id).replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';try{const me=await api('whoami');currentRole=me.role;const name=String(me.full_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||'').trim();$('staffIdentity').textContent=name||'Staff member — name not set';$('staffWelcome').textContent=name?'Welcome, '+name:'Staff Administration Portal';$('staffRole').textContent=pretty(currentRole);$('staffEmail').textContent=session.user.email||'';$('staffAvatar').textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'S';setQuoteAccess(currentRole==='administrator');}catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');if(e.sifaSessionEnded)msg('');else msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=['administrator','coordinator'].includes(currentRole),canFinance=['administrator','finance_reviewer'].includes(currentRole),canEnroll=['administrator','coordinator','finance_reviewer'].includes(currentRole),canScholar=['administrator','coordinator'].includes(currentRole),canCert=['administrator','coordinator'].includes(currentRole);const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!['administrator','coordinator','instructor'].includes(currentRole));for(const a of document.querySelectorAll('.sifa-shortcuts a'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a:not(.hidden)')];if(allowed.length)selectSection(allowed.some(a=>a.hash==='#admin-'+activeSection)?activeSection:allowed[0].hash.slice(7));$('staffSearch').disabled=!allowed.length||!sectionMap[activeSection];$('staffStatus').disabled=$('staffSearch').disabled||$('staffStatus').options.length<2;$('staffRefresh').disabled=$('staffSearch').disabled;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());await Promise.all(jobs);if(currentRole&&session){const failed=Object.keys(loadedCounts).filter(k=>loadedCounts[k]===null);if(failed.length)msg('Some sections could not load: '+failed.map(k=>sectionLabels[k]).join(', ')+'. Select the section to retry.');}}
  $('staffProfile').addEventListener('click',async()=>{const c=await workflowDialog('My staff profile','Update your display name. Your verified staff role cannot be changed here.',session?.user?.email||'',[{key:'name',label:'Full name',value:session?.user?.user_metadata?.full_name||session?.user?.user_metadata?.name||'',minLength:2}]);if(!c)return;try{const {error}=await sb.auth.updateUser({data:{full_name:c.name}});if(error)throw error;await updateUI();msg('Display name updated.','success');}catch(e){msg(e.message,'error');}});
  // SIFA authentication loading feedback (UI only).
   let sifaAuthPending = false;
@@ -474,6 +518,6 @@ async function loadCertificates() {
     };
   }
   $('loginForm').addEventListener('submit',sifaAuthLoading('Signing in…', async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);try{msg('Signing in…');const {error}=await sb.auth.signInWithPassword({email:String(fd.get('email')).trim(),password:String(fd.get('password'))});if(error)throw error;await updateUI();}catch(err){msg(err.message||'Sign-in failed.','error');}}, () => msg('Unable to sign in right now. Please try again.', 'error')));
- $('refreshApps').addEventListener('click',loadApps);$('refreshReceipts').addEventListener('click',loadReceipts);$('refreshEnrollments').addEventListener('click',loadEnrollments);$('refreshScholarships').addEventListener('click',loadScholarships);$('refreshCertificates').addEventListener('click',loadCertificates);$('signOut').addEventListener('click',async()=>{await sb.auth.signOut();await updateUI();msg('Signed out.','success');});sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')$('console').classList.add('hidden');if(event!=='TOKEN_REFRESHED')setTimeout(updateUI,0);});updateUI();
+ $('refreshApps').addEventListener('click',loadApps);$('refreshReceipts').addEventListener('click',loadReceipts);$('refreshEnrollments').addEventListener('click',loadEnrollments);$('refreshScholarships').addEventListener('click',loadScholarships);$('refreshCertificates').addEventListener('click',loadCertificates);$('signOut').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){msg('Could not sign out. Please try again.','error');return;}await updateUI();msg('');});sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')$('console').classList.add('hidden');if(event!=='TOKEN_REFRESHED')setTimeout(updateUI,0);});updateUI();
 })();
 

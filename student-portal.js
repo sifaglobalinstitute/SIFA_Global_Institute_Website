@@ -81,12 +81,44 @@ const target = activePanel === loginPanel && loginMessage
   }
   let aidRecords = [];
   let admissionAvailable = false;
+  let admissionKnown = false;
   let admissionPrograms = [];
   function getOpenPrograms() { return admissionPrograms; }
   function latestApplication(applications) { return applications?.[0] || null; }
   function activeApplicationStatus(status) { return ['Submitted','Under Review','Needs Information','Accepted'].includes(status); }
 
-  function renderApplication(app, allApplications) {
+  function renderApplicationOverview(app, records, incomplete) {
+    const status = app?.status || 'Not started';
+    const states = {
+      'Submitted': ['Submitted', 'Await admission review', 2],
+      'Under Review': ['Under review', 'Check back for a decision', 3],
+      'Needs Information': ['Information required', 'Contact SIFA about the required information', 3],
+      'Accepted': ['Admitted', 'Check enrollment and payment instructions', 4],
+      'Rejected': ['Not admitted', 'Contact SIFA for guidance', 4],
+      'Withdrawn': ['Withdrawn', 'Explore programs when admissions open', 2]
+    };
+    const state = app ? (Object.hasOwn(states,status) ? states[status] : [status, 'Contact SIFA for clarification', 2]) : ['Not submitted', admissionAvailable && admissionKnown ? 'Explore open programs' : 'Explore programs and admission updates', 0];
+    const label = incomplete ? 'Records incomplete' : state[0];
+    $('sifaAppBadge').textContent = label;
+    $('sifaAppBadge').dataset.state = incomplete ? 'unknown' : status;
+    $('sifaAppStatus').textContent = label;
+    $('sifaAppProgram').textContent = app?.payload?.course || (incomplete ? 'Not confirmed' : 'No program selected');
+    $('sifaAppAdmissions').textContent = !admissionKnown ? 'Not confirmed' : admissionAvailable ? 'Open for selected programs' : 'Currently closed';
+    $('sifaAppNext').textContent = incomplete ? 'Refresh before applying again' : state[1];
+    $('sifaAppHistoryTitle').hidden = !records?.length;
+    const steps = Array.from($('sifaAppJourney').children);
+    steps.forEach((step,i) => {
+      step.dataset.step = !incomplete && i < state[2] ? 'complete' : 'waiting';
+      step.removeAttribute('aria-current');
+      if (!incomplete && !['Rejected','Withdrawn','Accepted'].includes(status) && i === state[2]) {
+        step.dataset.step = 'current'; step.setAttribute('aria-current','step');
+      }
+    });
+    $('sifaAppJourneyNote').textContent = incomplete ? 'Some records could not be loaded. Progress is not confirmed.' : app ? `Latest application: ${state[0]}. Admission does not automatically grant enrollment or classroom access.` : 'Choose a program to begin when admissions are available.';
+  }
+
+  function renderApplication(app, allApplications, incomplete = false) {
+    renderApplicationOverview(app, allApplications, incomplete);
     const payload = app?.payload || {};
     const status = app?.status || 'Not started';
     const withdrawn = app?.status === 'Withdrawn';
@@ -138,7 +170,7 @@ const target = activePanel === loginPanel && loginMessage
     }
 
     const open = admissionAvailable && getOpenPrograms().includes('QuickBooks Practical Training');
-    if (!app) empty.textContent = open ? 'No application has been submitted. You can apply for QuickBooks Practical Training.' : 'No application has been submitted. Admissions are currently closed or unavailable.';
+    if (!app) empty.textContent = open ? 'No application has been submitted. You can apply for QuickBooks Practical Training.' : (admissionKnown ? 'No application has been submitted. Check the course catalogue for current admission availability.' : 'No application has been submitted. Admission availability could not be confirmed.');
     const hasActiveApplication = (allApplications || []).some(item => activeApplicationStatus(item.status) && item.payload?.course === 'QuickBooks Practical Training');
     const visibleApply = $('sifaApplyLink');
     if (visibleApply) {
@@ -219,9 +251,9 @@ const target = activePanel === loginPanel && loginMessage
 
   }
 
-  function showDashboard(user, profile, applications) {
+  function showDashboard(user, profile, applications, incomplete = false) {
     loginPanel.hidden=true; signupPanel.hidden=true; dashboard.hidden=false;
-    renderProfile(user, profile); renderApplication(latestApplication(applications), applications || []);
+    renderProfile(user, profile); renderApplication(latestApplication(applications), applications || [], incomplete);
   }
 
 
@@ -432,10 +464,10 @@ const target = activePanel === loginPanel && loginMessage
       $('sifaStaffWorkspace').querySelector('a[href="sifa-classroom-manager.html"]').closest('section').hidden=!['administrator','coordinator','instructor'].includes(staffRole.role);
       if(noticeText)showMessage(noticeText,'success');else hideMessage();return;
     }
-    admissionAvailable=false; admissionPrograms=[];
+    admissionAvailable=false; admissionKnown=false; admissionPrograms=[];
     const admission = await supabase.from('admission_settings').select('applications_open,open_programs').eq('id',true).single();
     if(currentUser?.id!==user.id||version!==profileLoadVersion)return;
-    if(!admission.error){admissionAvailable=admission.data?.applications_open===true; admissionPrograms=Array.isArray(admission.data?.open_programs)?admission.data.open_programs:[];}
+    if(!admission.error){admissionKnown=true;admissionAvailable=admission.data?.applications_open===true; admissionPrograms=Array.isArray(admission.data?.open_programs)?admission.data.open_programs:[];}
     let [{data:profile,error:profileError},{data:applications,error:appError},{data:publicApplications,error:publicAppError}]=await Promise.all([
       supabase.from('profiles').select('*').eq('id',user.id).maybeSingle(),
       supabase.from('applications').select('id,application_ref,status,submitted_at,updated_at,payload,created_at,full_name,email').eq('user_id',user.id).order('created_at',{ascending:false}),
@@ -456,13 +488,13 @@ const target = activePanel === loginPanel && loginMessage
     let aidUnavailable=false;let announcements=[];
     try{const {data:auth}=await supabase.auth.getSession();if(auth.session?.user.id!==user.id)return;const r=await fetch(`${config.url}/functions/v1/sifa-student-billing`,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,Authorization:'Bearer '+auth.session.access_token},body:JSON.stringify({action:'student_support'}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Support unavailable');const support=await r.json();if(currentUser?.id!==user.id||version!==profileLoadVersion)return;aidRecords=support.awards||[];announcements=support.announcements||[];}catch{aidUnavailable=true;}
     if(currentUser?.id!==user.id||version!==profileLoadVersion)return;
-    showDashboard(user, profile || {}, merged);
+    showDashboard(user, profile || {}, merged, Boolean(appError || publicAppError));
     const old=$('sifaSupportNotices');old?.remove();const notices=document.createElement('section');notices.id='sifaSupportNotices';notices.className='sifa-app-record';
     if(aidUnavailable){notices.textContent='Scholarship and announcement records could not be loaded. Refresh to try again.';$('applicationHistory').before(notices);}
     else if(announcements.length){notices.style.gridColumn='1 / -1';const h=document.createElement('h3');h.textContent='Private admission announcements';notices.append(h);for(const a of announcements){const d=document.createElement('article');const t=document.createElement('strong');t.textContent=a.title+' · '+a.program;const m=document.createElement('p');m.textContent=a.description;d.append(t,m);notices.append(d);} $('sifaDashboardExtras').prepend(notices);}
 
     void window.SIFALoadPhoto?.(supabase,window.SIFA_SUPABASE_CONFIG,user.id);
-    if(appError || publicAppError) { $('applicationNote').textContent='Some application records could not be loaded. Please refresh before applying again.'; $('applicationEmpty').textContent='Application records could not be fully loaded.'; $('sifaApplyLink').textContent='Explore Programs'; $('sifaApplyLink').href='courses.html'; }
+    if(appError || publicAppError) { $('applicationNote').textContent='Some application records could not be loaded. Please refresh before applying again.'; $('applicationEmpty').hidden=false; $('applicationEmpty').textContent='Application records could not be fully loaded. Please refresh before applying again.'; $('sifaApplyLink').textContent='Explore Programs'; $('sifaApplyLink').href='courses.html'; }
     if (new URLSearchParams(location.search).get('view')==='application') $('sifaOpenApplication')?.click();
     void loadEnrollments(user.id);
 
