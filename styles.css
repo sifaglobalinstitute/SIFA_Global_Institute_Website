@@ -1375,3 +1375,31 @@ footer .sifa-social-links a svg, .site-footer .sifa-social-links a svg {
  header .container.nav:has(> .menu) > nav > ul > li > a{display:block!important;padding:10px 14px;white-space:normal;text-align:left}
 }
 @media(max-width:480px){header .container.nav:has(> .menu) > .brand > span{font-size:14px}header .container.nav:has(> .menu) > .brand > span small{font-size:10px}}
+
+/* SIFA My Application — scoped to the student application view only */
+#sifaApplicationPanel{padding:clamp(14px,3vw,28px);border:1px solid #dce6ee;border-radius:20px;box-shadow:0 10px 30px #062a520b;min-width:0}
+#sifaApplicationPanel .sifa-app-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,#071a33,#0b3158 70%,#126247);border-radius:15px;padding:clamp(18px,4vw,30px);border-bottom:4px solid #54c62f;color:white}
+#sifaApplicationPanel .sifa-app-kicker{color:#a4efbc;font-size:12px;font-weight:800;letter-spacing:.08em}
+#sifaApplicationPanel .sifa-app-hero h3{color:white;font-size:clamp(25px,4vw,36px);margin:8px 0;line-height:1.2}
+#sifaApplicationPanel .sifa-app-hero p{color:#e0ebf5;margin:0}
+#sifaApplicationPanel .sifa-app-badge{padding:7px 12px;border-radius:999px;background:#eaf0f6;color:#28445f;font-size:13px;font-weight:800;overflow-wrap:anywhere;max-width:100%}
+#sifaApplicationPanel .sifa-app-badge[data-state="Accepted"]{background:#dff5e7;color:#17643b}
+#sifaApplicationPanel .sifa-app-badge[data-state="Needs Information"],#sifaApplicationPanel .sifa-app-badge[data-state="Under Review"]{background:#fff0d1;color:#76500b}
+#sifaApplicationPanel .sifa-app-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#sifaApplicationPanel .sifa-app-metrics>div{background:#f4f8fb;border:1px solid #dce6ee;border-top:3px solid #16834c;border-radius:12px;padding:15px;min-width:0}
+#sifaApplicationPanel .sifa-app-metrics span{display:block;font-size:12px;color:#53677b;font-weight:700;margin-bottom:6px}
+#sifaApplicationPanel .sifa-app-metrics strong{display:block;color:#062a52;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#sifaApplicationPanel .sifa-app-journey{padding:18px;border:1px solid #dce6ee;border-radius:14px;background:#fff}
+#sifaApplicationPanel .sifa-app-journey h4,#sifaApplicationPanel #sifaAppHistoryTitle{margin:0 0 12px;color:#062a52;font-size:17px}
+#sifaApplicationPanel .sifa-app-journey ol{counter-reset:sifa-step;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;margin:0}
+#sifaApplicationPanel .sifa-app-journey li{counter-increment:sifa-step;color:#53677b;font-size:13px;font-weight:700;padding:10px;border-radius:10px;background:#f4f8fb;overflow-wrap:anywhere}
+#sifaApplicationPanel .sifa-app-journey li::before{content:counter(sifa-step);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e0e8ef;color:#062a52;margin-bottom:8px}
+#sifaApplicationPanel .sifa-app-journey li[data-step=complete]::before{content:'✓';background:#16834c;color:white}
+#sifaApplicationPanel .sifa-app-journey li[data-step=current]{outline:2px solid #16834c;background:#edf8f1;color:#17643b}
+#sifaApplicationPanel .sifa-app-journey p{font-size:13px;color:#53677b;margin:12px 0 0}
+#sifaApplicationPanel .sifa-action-row .btn{min-height:44px}
+#sifaApplicationPanel #applicationEmpty{background:#f4f8fb;border-left:4px solid #16834c;color:#40566b}
+#sifaApplicationPanel .sifa-app-record{border-left:4px solid #16834c}
+#sifaApplicationPanel #sifaAppHistoryTitle{margin-top:18px}
+@media(max-width:850px){#sifaApplicationPanel .sifa-app-metrics,#sifaApplicationPanel .sifa-app-journey ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#sifaApplicationPanel .sifa-app-metrics>div{padding:12px}#sifaApplicationPanel .sifa-action-row .btn{width:100%}#sifaApplicationPanel .sifa-app-journey{padding:12px}}
