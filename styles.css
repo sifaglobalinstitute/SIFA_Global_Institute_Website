@@ -1403,3 +1403,70 @@ footer .sifa-social-links a svg, .site-footer .sifa-social-links a svg {
 #sifaApplicationPanel #sifaAppHistoryTitle{margin-top:18px}
 @media(max-width:850px){#sifaApplicationPanel .sifa-app-metrics,#sifaApplicationPanel .sifa-app-journey ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#sifaApplicationPanel .sifa-app-metrics>div{padding:12px}#sifaApplicationPanel .sifa-action-row .btn{width:100%}#sifaApplicationPanel .sifa-app-journey{padding:12px}}
+/* SIFA official transparent logo */
+img[src$="sifa-logo.png"],
+img[src$="sifa-logo.webp"] {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+}
+/* SIFA — Professional password visibility control */
+
+.sifa-password-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.sifa-password-wrapper > input {
+    width: 100% !important;
+    padding-right: 54px !important;
+    box-sizing: border-box !important;
+}
+
+.sifa-password-wrapper .sifa-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 8px;
+    background: transparent !important;
+    color: #52677f !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.2s, background 0.2s;
+}
+
+.sifa-password-wrapper .sifa-password-toggle:hover {
+    color: #16834c !important;
+    background: rgba(22, 131, 76, 0.08) !important;
+}
+
+.sifa-password-toggle:focus-visible {
+    outline: 2px solid #16834c;
+    outline-offset: 1px;
+}
+
+.sifa-password-toggle svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+.sifa-password-wrapper input::-ms-reveal {
+    display: none;
+}

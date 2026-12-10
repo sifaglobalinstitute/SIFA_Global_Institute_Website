@@ -122,3 +122,94 @@ const apply=document.querySelector('#applicationForm');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+// SIFA — Universal password visibility control
+(function () {
+  "use strict";
+
+  const eye = `<svg viewBox="0 0 24 24" width="20" height="20"
+    fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>`;
+
+  const eyeOff = `<svg viewBox="0 0 24 24" width="20" height="20"
+    fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">
+    <path d="M3 3l18 18"/>
+    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+    <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.9"/>
+    <path d="M6.2 6.2C3.5 8.4 2 12 2 12s3.6 7 10 7a11 11 0 0 0 5.8-1.8"/>
+  </svg>`;
+
+  function initializePasswordControls() {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
+      if (input.dataset.sifaPasswordReady === "true") return;
+
+      input.dataset.sifaPasswordReady = "true";
+
+      const wrapper = document.createElement("span");
+      wrapper.className = "sifa-password-wrapper";
+
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sifa-password-toggle";
+      button.innerHTML = eye;
+
+      function setVisibility(visible) {
+        input.type = visible ? "text" : "password";
+        button.innerHTML = visible ? eyeOff : eye;
+        button.setAttribute(
+          "aria-label",
+          visible ? "Hide password" : "Show password"
+        );
+        button.title = visible ? "Hide password" : "Show password";
+      }
+
+      setVisibility(false);
+
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setVisibility(input.type === "password");
+      });
+
+      input.form?.addEventListener("submit", function () {
+        setVisibility(false);
+      }, true);
+
+      input.form?.addEventListener("reset", function () {
+        setVisibility(false);
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) setVisibility(false);
+      });
+
+      wrapper.appendChild(button);
+    });
+  }
+
+  function startPasswordControls() {
+    initializePasswordControls();
+
+    const observer = new MutationObserver(initializePasswordControls);
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startPasswordControls);
+  } else {
+    startPasswordControls();
+  }
+})();
