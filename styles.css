@@ -1470,3 +1470,29 @@ img[src$="sifa-logo.webp"] {
 .sifa-password-wrapper input::-ms-reveal {
     display: none;
 }
+/* SIFA — Persistent navigation across screen sizes */
+
+body > header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000;
+    background-color: #ffffff;
+}
+
+html {
+    scroll-padding-top: 100px;
+}
+
+@media (max-width: 1350px) {
+    body > header {
+        position: sticky !important;
+        top: 0 !important;
+    }
+
+    body > header nav ul.open {
+        max-height: 75vh;
+        max-height: 75dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
