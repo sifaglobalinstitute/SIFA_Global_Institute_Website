@@ -1,0 +1,32 @@
+﻿SIFA CLASSROOM STORAGE CONFIGURATION
+
+Bucket: sifa-learning-materials
+Public bucket: false
+Maximum file size: 50 MB
+MIME restrictions: enabled
+Object versioning: disabled
+
+Allowed MIME types:
+application/pdf
+video/mp4
+video/webm
+audio/mpeg
+audio/mp4
+audio/x-m4a
+application/vnd.openxmlformats-officedocument.wordprocessingml.document
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+application/vnd.openxmlformats-officedocument.presentationml.presentation
+text/csv
+image/jpeg
+image/png
+image/webp
+application/zip
+
+Application file limits:
+Videos: 50 MB
+Images: 10 MB
+Other approved materials: 20 MB
+
+Larger videos use external HTTPS links.
+Preserve existing staff and student authorization.
+Keep the storage bucket private.

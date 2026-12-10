@@ -4,6 +4,16 @@ const origins=(Deno.env.get("SIFA_ALLOWED_ORIGINS")??"").split(",").map(x=>x.tri
 const base={"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"};
 const s=(v:unknown,n=500)=>typeof v==="string"?v.trim().slice(0,n):"";
 function out(status:number,body:Record<string,unknown>,origin:string|null){return new Response(JSON.stringify(body),{status,headers:{...base,...(origin&&origins.includes(origin)?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})}})}
+const formats:Record<string,string> = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "csv": "text/csv", "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation", "mp4": "video/mp4", "webm": "video/webm", "mp3": "audio/mpeg", "m4a": "audio/mp4", "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp", "zip": "application/zip"};
+const categories:Record<string,string[]> = {"book": ["pdf", "docx"], "lesson": ["pdf", "docx"], "assignment": ["pdf", "docx", "xlsx", "csv"], "announcement": ["pdf"], "video": ["mp4", "webm"], "audio": ["mp3", "m4a"], "spreadsheet": ["xlsx", "csv"], "presentation": ["pptx"], "image": ["jpg", "jpeg", "png", "webp"], "practice_package": ["zip"]};
+function uploadMeta(b:any){
+ const title=s(b.title,180),program=s(b.program,180),filename=s(b.filename,180),type=s(b.material_type,30),size=Number(b.byte_size);
+ const ext=filename.split('.').pop()?.toLowerCase()||'',mime=formats[ext];
+ const limit=(type==='video'?50:type==='image'?10:20)*1024*1024;
+ if(title.length<2||!program||!filename||!categories[type]?.includes(ext)||!mime||b.content_type!==mime||!Number.isSafeInteger(size)||size<1||size>limit)return null;
+ return {title,program,filename,type,size,mime,description:s(b.description,2000)};
+}
+async function activeProgram(db:any,program:string){const {data,error}=await db.from('sifa_programs').select('program_name').eq('program_name',program).eq('is_active',true).maybeSingle();if(error)throw error;return !!data;}
 async function access(db:any,uid:string,requestedProgram:string){
  const {data,error}=await db.rpc("sifa_get_learning_eligibility",{p_student_user_id:uid});
  if(error)throw error;
@@ -29,10 +39,29 @@ Deno.serve(async req=>{
    return out(403,{authorized:false,reason,error:"Your learning access is not active."},origin);}
    const {data:eligible,error:eligError}=await db.rpc("sifa_get_learning_eligibility",{p_student_user_id:user.id});if(eligError)throw eligError;
    const {data:resources,error:resourceError}=await db.from("sifa_classroom_resources").select("id,program,resource_type,title,description,resource_url,created_at").eq("program",a.program).eq("published",true).in("resource_type",["live","link"]).order("created_at",{ascending:false}).limit(100);if(resourceError)throw resourceError;
-   const {data:rows,error}=await db.from("sifa_learning_materials").select("id,material_type,title,description,original_filename,storage_path,byte_size,created_at").eq("published",true).eq("program",a.program).order("sort_order").order("created_at",{ascending:false});if(error)throw error;
-   const materials=[];for(const r of rows||[]){const {data:l,error:le}=await db.storage.from(bucket).createSignedUrl(r.storage_path,180);if(le)throw le;materials.push({id:r.id,type:r.material_type,title:r.title,description:r.description,filename:r.original_filename,bytes:r.byte_size,created_at:r.created_at,download_url:l.signedUrl})}
+   const {data:rows,error}=await db.from("sifa_learning_materials").select("id,material_type,title,description,original_filename,storage_path,content_type,byte_size,created_at").eq("published",true).eq("program",a.program).order("sort_order").order("created_at",{ascending:false});if(error)throw error;
+   const materials=[];for(const r of rows||[]){let download_url=null;if(r.content_type==='application/pdf'){const {data:l,error:le}=await db.storage.from(bucket).createSignedUrl(r.storage_path,180);if(!le)download_url=l.signedUrl;}materials.push({id:r.id,type:r.material_type,title:r.title,description:r.description,filename:r.original_filename,content_type:r.content_type,bytes:r.byte_size,created_at:r.created_at,download_url})}
    return out(200,{authorized:true,program:a.program,access_basis:a.basis,programs:[...new Set((eligible||[]).map((e:any)=>e.program))],resources:resources||[],meeting_url:a.program==="QuickBooks Practical Training"?(Deno.env.get("SIFA_LIVE_CLASS_URL")||null):null,materials},origin)}
+  if(action==='material-link'){
+   const {data:r,error}=await db.from('sifa_learning_materials').select('id,program,storage_path,content_type,original_filename').eq('id',s(b.id,80)).eq('published',true).maybeSingle();if(error)throw error;
+   if(!r||!await access(db,user.id,r.program))return out(403,{error:'Learning access is not active.'},origin);
+   const media=['video/mp4','video/webm','audio/mpeg','audio/mp4'].includes(r.content_type);
+   const inline=media && b.play===true;
+   const {data:l,error:le}=await db.storage.from(bucket).createSignedUrl(r.storage_path,inline?3600:180,inline?{}:{download:r.original_filename});if(le)throw le;
+   return out(200,{url:l.signedUrl},origin);
+  }
   const {data:role,error:re}=await db.from("sifa_staff_roles").select("role,active").eq("user_id",user.id).eq("active",true).maybeSingle();if(re||!role||!["administrator","coordinator","instructor"].includes(role.role))return out(403,{error:"Active SIFA administrator, coordinator, or instructor access is required."},origin);
+  // Staff previews are authorized by the existing active staff-role gate above.
+  if(action==='staff-material-preview'){
+   const {data:r,error}=await db.from('sifa_learning_materials').select('storage_path,content_type,original_filename').eq('id',s(b.id,80)).maybeSingle();if(error)throw error;if(!r)return out(404,{error:'Material not found.'},origin);
+   const inline=['application/pdf','video/mp4','video/webm','audio/mpeg','audio/mp4','audio/x-m4a','image/jpeg','image/png','image/webp'].includes(r.content_type);
+   const {data:l,error:le}=await db.storage.from(bucket).createSignedUrl(r.storage_path,inline?3600:180,inline?{}:{download:r.original_filename});if(le)throw le;
+   return out(200,{url:l.signedUrl,content_type:r.content_type},origin);
+  }
+  if(action==='staff-resource-preview'){
+   const {data:r,error}=await db.from('sifa_classroom_resources').select('resource_url,resource_type').eq('id',s(b.id,80)).maybeSingle();if(error)throw error;if(!r)return out(404,{error:'Resource not found.'},origin);
+   return out(200,{url:r.resource_url},origin);
+  }
   if(action==="list-programs"){const {data,error}=await db.from("sifa_programs").select("program_name").eq("is_active",true).order("display_order");if(error)throw error;return out(200,{programs:(data||[]).map(p=>p.program_name)},origin)}
   if(action==="list-resources"){const {data,error}=await db.from("sifa_classroom_resources").select("id,program,resource_type,title,description,published,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;return out(200,{items:data||[]},origin)}
   if(action==="create-resource"){
@@ -45,11 +74,23 @@ Deno.serve(async req=>{
   if(action==="set-resource-published"){const {data,error}=await db.from("sifa_classroom_resources").update({published:b.published===true}).eq("id",s(b.id,80)).select("id,published").single();if(error)throw error;return out(200,{item:data},origin)}
   if(action==="delete-resource"){const {data,error}=await db.from("sifa_classroom_resources").delete().eq("id",s(b.id,80)).select("id").single();if(error)throw error;return out(200,{item:data},origin)}
   if(action==="list-staff"){const {data,error}=await db.from("sifa_learning_materials").select("id,program,material_type,title,description,original_filename,storage_path,byte_size,published,sort_order,created_at").order("created_at",{ascending:false}).limit(300);if(error)throw error;return out(200,{items:data||[],role:role.role},origin)}
-  if(action==="create-upload"){const title=s(b.title,180),program=s(b.program,180),filename=s(b.filename,180),type=s(b.material_type,30),size=Number(b.byte_size);if(!["book","lesson","assignment","announcement"].includes(type)||title.length<2||!program||!filename||!Number.isFinite(size)||size<1||size>max||b.content_type!=="application/pdf")return out(400,{error:"Enter a title and course, and select a PDF no larger than 20 MB."},origin);
-   const safe=filename.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120)||"material.pdf",path=`${crypto.randomUUID()}/${safe}`;const {data,error}=await db.storage.from(bucket).createSignedUploadUrl(path,{upsert:false});if(error)throw error;return out(200,{path,token:data.token,metadata:{title,program,material_type:type,description:s(b.description,2000),filename:safe,size}},origin)}
-  if(action==="publish"){const path=s(b.path,300),title=s(b.title,180),program=s(b.program,180),filename=s(b.filename,180),type=s(b.material_type,30),size=Number(b.byte_size);if(!["book","lesson","assignment","announcement"].includes(type)||!path||!title||!program||!filename||!Number.isFinite(size)||size<1||size>max||b.content_type!=="application/pdf")return out(400,{error:"Material metadata is invalid."},origin);
-   const bits=path.split("/"),{data:files,error:fe}=await db.storage.from(bucket).list(bits[0],{limit:100});if(fe)throw fe;if(!(files||[]).some((f:any)=>f.name===bits.slice(1).join("/")))return out(400,{error:"Uploaded PDF could not be verified."},origin);
-   const {data,error}=await db.from("sifa_learning_materials").insert({program,material_type:type,title,description:s(b.description,2000),original_filename:filename,storage_path:path,content_type:"application/pdf",byte_size:size,published:b.published===true,sort_order:Number(b.sort_order)||0,created_by:user.id}).select("id,title,program,published").single();if(error)throw error;return out(201,{item:data},origin)}
+  if(action==="create-upload" || action==="publish"){
+   const m=uploadMeta(b);if(!m)return out(400,{error:'Invalid title, file format or size. Videos over 50 MB require an external link.'},origin);
+   if(!await activeProgram(db,m.program))return out(400,{error:'Select an active SIFA program.'},origin);
+   const safe=m.filename.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120);
+   if(action==='create-upload'){
+    const path=`${user.id}/${crypto.randomUUID()}/${safe}`;
+    const {data,error}=await db.storage.from(bucket).createSignedUploadUrl(path,{upsert:false});if(error)throw error;
+    return out(200,{path,token:data.token},origin);
+   }
+   const path=s(b.path,300),bits=path.split('/');
+   if(bits.length!==3||bits[0]!==user.id||!/^[0-9a-f-]{36}$/i.test(bits[1])||bits[2]!==safe)return out(400,{error:'Invalid upload path. Start a new upload.'},origin);
+   const {data:files,error:fe}=await db.storage.from(bucket).list(bits.slice(0,2).join('/'),{limit:100});if(fe)throw fe;
+   const file=(files||[]).find((f:any)=>f.name===safe);
+   if(!file||Number(file.metadata?.size)!==m.size||file.metadata?.mimetype!==m.mime)return out(400,{error:'Uploaded file size or content type could not be verified.'},origin);
+   const {data,error}=await db.from('sifa_learning_materials').insert({program:m.program,material_type:m.type,title:m.title,description:m.description,original_filename:m.filename,storage_path:path,content_type:m.mime,byte_size:m.size,published:b.published===true,sort_order:0,created_by:user.id}).select('id,title,program,published').single();if(error)throw error;
+   return out(201,{item:data},origin);
+  }
   if(action==="set-published"){const {data,error}=await db.from("sifa_learning_materials").update({published:b.published===true,updated_at:new Date().toISOString()}).eq("id",s(b.id,80)).select("id,published").single();if(error)throw error;return out(200,{item:data},origin)}
   if(action==="delete"){const {data:item,error:re}=await db.from("sifa_learning_materials").select("id,storage_path").eq("id",s(b.id,80)).single();if(re)throw re;const {error:se}=await db.storage.from(bucket).remove([item.storage_path]);if(se)throw se;const {error}=await db.from("sifa_learning_materials").delete().eq("id",item.id);if(error)throw error;return out(200,{ok:true},origin)}
   return out(400,{error:"Unknown classroom action"},origin)
