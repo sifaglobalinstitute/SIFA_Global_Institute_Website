@@ -6,312 +6,59 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Contact | SIFA Global Institute</title>
 <link href="styles.css" rel="stylesheet"/>
-<style>
-        .contact-hero {
-            background: #08284d;
-            color: white;
-            padding: 95px 0 90px;
-        }
 
-        .contact-hero .container {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 28px;
-        }
-
-        .contact-hero .eyebrow {
-            display: inline-block;
-            padding: 10px 18px;
-            border: 1px solid rgba(255,255,255,0.25);
-            border-radius: 30px;
-            background: rgba(255,255,255,0.08);
-            color: #63d471;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 25px;
-        }
-
-        .contact-hero h1 {
-            font-size: clamp(48px, 6vw, 78px);
-            line-height: 1.03;
-            margin: 0 0 28px;
-            max-width: 900px;
-            color: white;
-        }
-
-        .contact-hero p {
-            max-width: 850px;
-            font-size: 20px;
-            line-height: 1.8;
-            color: rgba(255,255,255,0.9);
-            margin: 0;
-        }
-
-        .contact-section {
-            padding: 90px 0;
-        }
-
-        .contact-section .container {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 0 28px;
-        }
-
-        .section-heading {
-            text-align: center;
-            max-width: 850px;
-            margin: 0 auto 55px;
-        }
-
-        .section-heading .eyebrow {
-            color: #0874a9;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .section-heading h2 {
-            font-size: clamp(38px, 5vw, 58px);
-            line-height: 1.1;
-            color: #092b55;
-            margin: 0 0 20px;
-        }
-
-        .section-heading p {
-            color: #61748e;
-            font-size: 18px;
-            line-height: 1.8;
-            margin: 0;
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-
-        .contact-card {
-            background: white;
-            border: 1px solid #dce5ee;
-            border-radius: 22px;
-            padding: 34px;
-            box-shadow: 0 12px 35px rgba(8, 40, 77, 0.06);
-        }
-
-        .contact-number {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 14px;
-            background: #eaf8f0;
-            color: #07884d;
-            font-weight: 800;
-            margin-bottom: 22px;
-        }
-
-        .contact-card h3 {
-            color: #092b55;
-            font-size: 24px;
-            margin: 0 0 14px;
-        }
-
-        .contact-card p {
-            color: #61748e;
-            line-height: 1.75;
-            margin: 0;
-        }
-
-        .contact-card a {
-            color: #0874a9;
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .contact-card a:hover {
-            text-decoration: underline;
-        }
-
-        .contact-details {
-            background: #f3f7fb;
-            padding: 90px 0;
-        }
-
-        .details-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 35px;
-            align-items: stretch;
-        }
-
-        .details-box {
-            background: white;
-            border-radius: 24px;
-            padding: 42px;
-            border: 1px solid #dce5ee;
-        }
-
-        .details-box h2 {
-            color: #092b55;
-            font-size: 34px;
-            margin: 0 0 22px;
-        }
-
-        .details-box p {
-            color: #61748e;
-            line-height: 1.8;
-            margin: 0 0 22px;
-        }
-
-        .detail-item {
-            padding: 18px 0;
-            border-bottom: 1px solid #e4ebf2;
-        }
-
-        .detail-item:last-child {
-            border-bottom: none;
-        }
-
-        .detail-label {
-            display: block;
-            color: #0874a9;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            margin-bottom: 7px;
-        }
-
-        .detail-value {
-            color: #092b55;
-            font-size: 18px;
-            font-weight: 700;
-            line-height: 1.6;
-        }
-
-        .inquiry-list {
-            margin: 25px 0 0;
-            padding-left: 20px;
-            color: #61748e;
-            line-height: 2;
-        }
-
-        .contact-note {
-            margin-top: 28px;
-            padding: 22px 25px;
-            border-left: 4px solid #19a85b;
-            background: #f0f8f4;
-            border-radius: 0 14px 14px 0;
-            color: #52677f;
-            line-height: 1.7;
-        }
-
-        .contact-cta {
-            padding: 80px 0;
-        }
-
-        .contact-cta .cta-box {
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 70px 35px;
-            border-radius: 28px;
-            background: linear-gradient(135deg, #eaf8f2, #eef7fb);
-            text-align: center;
-        }
-
-        .contact-cta .eyebrow {
-            color: #0874a9;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .contact-cta h2 {
-            color: #092b55;
-            font-size: clamp(38px, 5vw, 58px);
-            margin: 0 0 20px;
-        }
-
-        .contact-cta p {
-            max-width: 720px;
-            margin: 0 auto 30px;
-            color: #61748e;
-            font-size: 18px;
-            line-height: 1.8;
-        }
-
-        .contact-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .contact-buttons a {
-            display: inline-block;
-            padding: 15px 28px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 800;
-        }
-
-        .primary-contact-button {
-            background: #129653;
-            color: white;
-        }
-
-        .secondary-contact-button {
-            border: 1px solid #cbd9e5;
-            color: #092b55;
-            background: white;
-        }
-
-        @media (max-width: 850px) {
-            .contact-grid,
-            .details-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .contact-hero {
-                padding: 70px 0;
-            }
-
-            .contact-card,
-            .details-box {
-                padding: 28px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .contact-hero h1 {
-                font-size: 46px;
-            }
-
-            .contact-hero p {
-                font-size: 17px;
-            }
-
-            .contact-section,
-            .contact-details,
-            .contact-cta {
-                padding: 65px 0;
-            }
-        }
-    </style>
-    <link rel="icon" type="image/png" href="assets/sifa-logo.png">
-</head>
+<link href="assets/sifa-logo.png" rel="icon" type="image/png"/>
+<meta content="Contact SIFA Global Institute for course guidance, admissions, student support, fees, certificates and institutional inquiries in Türkiye and Rwanda." name="description"/><link href="https://sifaglobalinstitute.pages.dev/contact.html" rel="canonical"/><style>
+.contact-page{--ct-navy:#062a52;--ct-green:#116b41;--ct-muted:#52677f}
+.contact-page main section{padding:48px 0;scroll-margin-top:100px}
+.contact-page main h2{font-size:clamp(1.65rem,3vw,2.35rem);line-height:1.2;margin:8px 0 12px}
+.contact-page main h3{font-size:1.12rem;line-height:1.35;color:var(--ct-navy);margin:12px 0 6px}
+.contact-page main p{margin:0;color:var(--ct-muted);line-height:1.6}
+.contact-page .ct-label{color:var(--ct-green);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem}
+.contact-page main .ct-hero{background:linear-gradient(125deg,#071a33,#0b4f8a 70%,#116b50);color:white;padding:48px 0}
+.contact-page .ct-hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center}
+.contact-page .ct-hero h1{font-size:clamp(2.15rem,4.3vw,3.75rem);line-height:1.1;margin:10px 0 16px;color:white}
+.contact-page .ct-hero p{color:#e1edf5;max-width:650px}
+.contact-page .ct-hero .ct-label{color:#a5ef77}
+.contact-page .ct-hero-panel{border:1px solid #ffffff40;background:#ffffff12;border-radius:18px;padding:22px;min-width:0}
+.contact-page .ct-hero-panel h2{color:white;font-size:1.3rem;margin:0 0 12px}
+.contact-page .ct-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.contact-page .ct-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:9px;background:var(--ct-green);color:white;font-weight:750;font-size:.94rem;border:1px solid transparent;text-align:center;line-height:1.4}
+.contact-page .ct-button:hover{background:#0b5433;color:white}
+.contact-page .ct-button.alt{background:white;color:var(--ct-navy);border-color:#c9dbe5}
+.contact-page .ct-button.alt:hover{background:#eaf5ee}
+.contact-page .ct-hero .ct-button{background:#9af45f;color:#092b35}
+.contact-page .ct-hero .ct-button.alt{background:white;color:var(--ct-navy)}
+.contact-page .ct-heading{max-width:740px;margin:0 auto 24px;text-align:center}
+.contact-page .ct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;grid-auto-rows:1fr}
+.contact-page .ct-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid #dce6ee;border-top:3px solid #54c62f;border-radius:16px;padding:20px;box-shadow:0 6px 20px #062a5209;overflow-wrap:anywhere}
+.contact-page .ct-card p{margin-bottom:14px;font-size:.94rem}
+.contact-page .ct-card .ct-actions{margin-top:auto}
+.contact-page .ct-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#e8f5ed;color:var(--ct-green)}
+.contact-page .ct-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.contact-page .ct-tint{background:linear-gradient(130deg,#f0f6fb,#edf7f0)}
+.contact-page .ct-link{font-weight:750;color:var(--ct-green);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}
+.contact-page .ct-faq{max-width:850px;margin:auto;display:grid;gap:10px}
+.contact-page .ct-faq details{background:white;border:1px solid #dce6ee;border-radius:12px;padding:14px 18px}
+.contact-page .ct-faq summary{font-weight:750;color:var(--ct-navy);cursor:pointer}
+.contact-page .ct-faq details p{margin:10px 0 2px}
+.contact-page .ct-note{max-width:850px;margin:20px auto 0;padding:14px 18px;border-left:3px solid #16834c;background:#f0f8f3;border-radius:0 10px 10px 0;font-size:.9rem;color:#385568}
+.contact-page .ct-bottom{background:linear-gradient(120deg,#062a52,#116b50);border-radius:18px;padding:24px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.contact-page .ct-bottom h2,.contact-page .ct-bottom p{color:white}
+.contact-page .ct-bottom .ct-actions{margin:0;flex-shrink:0}
+.contact-page a:focus-visible,.contact-page summary:focus-visible,.contact-page button:focus-visible{outline:3px solid #16834c;outline-offset:4px}
+.contact-page .footer-grid>*{min-width:0;overflow-wrap:anywhere}
+.contact-page footer .sifa-social-links{width:100%!important;max-width:100%;height:auto!important;flex-wrap:wrap!important;gap:6px!important}
+.contact-page .footer-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.contact-page .ct-hero-grid{grid-template-columns:1fr;gap:20px}.contact-page .ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-page .ct-bottom{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.contact-page main section,.contact-page main .ct-hero{padding:30px 0}.contact-page .ct-grid{grid-template-columns:1fr;grid-auto-rows:auto}.contact-page .ct-card,.contact-page .ct-hero-panel,.contact-page .ct-bottom{padding:18px}.contact-page .ct-actions{width:100%}.contact-page .ct-actions a{flex:1 1 auto}.contact-page .ct-heading{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){.contact-page *{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
 <body class="contact-page">
 <div class="topbar">
 <div class="container">
 <span>Empowering Financial Professionals Through Technology</span>
-<span>sifaglobalinstitute12@gmail.com</span>
+<span><a href="mailto:sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a></span>
 </div>
 </div>
 <header>
@@ -331,156 +78,17 @@
 <li><a href="certifications.html">Certification</a></li>
 <li><a href="resources.html">Resources</a></li>
 <li><a href="ai-support.html">SIFA AI</a></li>
-<li><a href="student-payments.html">Fees &amp; Scholarships</a></li><li><a class="active" href="contact.html">Contact</a></li>
+<li><a href="student-payments.html">Fees &amp; Scholarships</a></li><li><a aria-current="page" class="active" href="contact.html">Contact</a></li>
 <li><a class="nav-cta" href="student-portal.html">Student Portal</a></li>
 </ul>
 </nav>
 </div>
 </header>
-<main>
-<section class="contact-hero">
-<div class="container">
-<span class="eyebrow">SIFA CONTACT</span>
-<h1>Let's Connect.<br/>Let's Build Skills.</h1>
-<p>
-                    Whether you are a learner, professional, business owner,
-                    organization, or potential partner, SIFA Global Institute
-                    welcomes inquiries about learning, training, programs,
-                    partnerships, and institutional development.
-                </p>
-</div>
-</section>
-<section class="contact-section">
-<div class="container">
-<div class="section-heading">
-<div class="eyebrow">HOW WE CAN HELP</div>
-<h2>Connect With SIFA Global Institute</h2>
-<p>
-                        Contact SIFA for information about practical accounting
-                        technology education, learning opportunities, applications,
-                        and future institutional initiatives.
-                    </p>
-</div>
-<div class="contact-grid">
-<div class="contact-card">
-<div class="contact-number">01</div>
-<h3>General Inquiries</h3>
-<p>
-                            Ask questions about SIFA, our learning approach,
-                            programs, educational resources, and future activities.
-                        </p>
-</div>
-<div class="contact-card">
-<div class="contact-number">02</div>
-<h3>Learning &amp; Applications</h3>
-<p>
-                            Contact us about courses, learning pathways,
-                            applications, scholarships or fee-waiver opportunities
-                            when available.
-                        </p>
-</div>
-<div class="contact-card">
-<div class="contact-number">03</div>
-<h3>Partnerships</h3>
-<p>
-                            Organizations and potential partners can contact SIFA
-                            regarding educational collaboration, training,
-                            institutional development, or future opportunities.
-                        </p>
-</div>
-</div>
-</div>
-</section>
-<section class="contact-details">
-<div class="container">
-<div class="details-grid">
-<div class="details-box">
-<h2>Official Contact Information</h2>
-<p>
-                            SIFA Global Institute currently operates with an
-                            international orientation and maintains contact
-                            points connected to Türkiye and Rwanda.
-                        </p>
-<div class="detail-item">
-<span class="detail-label">Official Email</span>
-<div class="detail-value">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=sifaglobalinstitute12@gmail.com">
-                                    sifaglobalinstitute12@gmail.com
-                                </a>
-</div>
-</div>
-<div class="detail-item">
-<span class="detail-label">Türkiye</span>
-<div class="detail-value">
-<a href="tel:+905372746944">
-                                    +90 537 274 6944
-                                </a>
-</div>
-</div>
-<div class="detail-item">
-<span class="detail-label">Rwanda</span>
-<div class="detail-value">
-<a href="tel:+250782817643">
-                                    +250 782 817 643
-                                </a>
-</div>
-</div>
-<div class="detail-item">
-<span class="detail-label">Additional Rwanda Contact</span>
-<div class="detail-value">
-<a href="tel:+250793899193">
-                                    +250 796 965 639
-                                </a>
-</div>
-</div>
-</div>
-<div class="details-box">
-<h2>What Can You Contact Us About?</h2>
-<p>
-                            You can contact SIFA regarding matters such as:
-                        </p>
-<ul class="inquiry-list">
-<li>Course information</li>
-<li>Program applications</li>
-<li>Learning opportunities</li>
-<li>Scholarships and fee waivers</li>
-<li>Educational resources</li>
-<li>Training inquiries</li>
-<li>Corporate learning</li>
-<li>Potential partnerships</li>
-<li>Institutional inquiries</li>
-</ul>
-</div>
-</div>
-<div class="contact-note">
-<strong>Current development:</strong>
-                    SIFA is continuing to develop its digital learning,
-                    application, resource, and certificate-verification systems.
-                    Some services shown as future initiatives are not yet fully
-                    operational.
-
-                </div>
-</div>
-</section>
-<section class="contact-cta">
-<div class="cta-box">
-<div class="eyebrow">START YOUR JOURNEY</div>
-<h2>Ready to Learn With SIFA?</h2>
-<p>
-                    Explore the current training programs or submit an application
-                    to begin your learning journey with SIFA Global Institute.
-                </p>
-<div class="contact-buttons">
-<a class="primary-contact-button" href="courses.html">
-                        Explore Courses
-                    </a>
-<a class="secondary-contact-button" href="student-portal.html">
-                        Apply to SIFA
-                    </a>
-</div>
-</div>
-</section>
-</main>
+<main id="main-content"><section class="ct-hero"><div class="container ct-hero-grid"><div><span class="ct-label">Contact SIFA</span><h1>How can we help you?</h1><p>Connect with SIFA Global Institute for course guidance, student support, business training and institutional inquiries.</p><div class="ct-actions"><a class="ct-button" href="mailto:sifaglobalinstitute12@gmail.com">Email SIFA</a><a class="ct-button alt" href="https://wa.me/250782817643" rel="noopener noreferrer" target="_blank">WhatsApp SIFA</a></div></div><aside class="ct-hero-panel"><h2>Find the right support</h2><p>Based in Malatya, Türkiye, with country coordination in Rwanda.</p><div class="ct-actions"><a class="ct-button alt" href="#contact-directory">Contact directory</a><a class="ct-button alt" href="#support-topics">Support topics</a></div></aside></div></section>
+<section id="contact-directory"><div class="container"><div class="ct-heading"><span class="ct-label">Official contact channels</span><h2>Connect with our team</h2><p>Choose the contact method that suits your inquiry.</p></div><div class="ct-grid"><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="m3 7 9 6 9-6"></path></svg></span><h3>Official email</h3><p>General inquiries, institutional correspondence and business proposals.</p><div class="ct-actions"><a class="ct-button" href="mailto:sifaglobalinstitute12@gmail.com">Send an email</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H8l-5 2 1-5a8 8 0 1 1 16-5Z"></path></svg></span><h3>Founder &amp; CEO</h3><p>Contact Jean Bosco NKURIKIYUMUKIZA directly for institutional inquiries.</p><div class="ct-actions"><a class="ct-button" href="https://wa.me/250782817643" rel="noopener noreferrer" target="_blank">Contact the Founder</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H8l-5 2 1-5a8 8 0 1 1 16-5Z"></path></svg></span><h3>Rwanda Country Coordinator</h3><p>Contact Joseph IZABAKUZA for learner guidance and local coordination.</p><div class="ct-actions"><a class="ct-button" href="https://wa.me/250796965639" rel="noopener noreferrer" target="_blank">Contact the Coordinator</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4c0 2-2 2-3 2C9 20 4 15 3 6c0-2 1-3 2-3Z"></path></svg></span><h3>Türkiye contact</h3><p>Telephone inquiries in Türkiye: +90 537 274 6944.</p><div class="ct-actions"><a class="ct-button" href="tel:+905372746944">Call Türkiye</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4c0 2-2 2-3 2C9 20 4 15 3 6c0-2 1-3 2-3Z"></path></svg></span><h3>Rwanda telephone contacts</h3><p>Call the founder or country coordinator in Rwanda.</p><div class="ct-actions"><a class="ct-button" href="tel:+250782817643">Call Founder</a><a class="ct-button alt" href="tel:+250796965639">Call Coordinator</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"></path></svg></span><h3>SIFA AI</h3><p>Explore accounting and software questions with SIFA AI.</p><div class="ct-actions"><a class="ct-button" href="ai-support.html">Open SIFA AI</a></div></article></div></div></section>
+<section class="ct-tint" id="support-topics"><div class="container"><div class="ct-heading"><span class="ct-label">Help and guidance</span><h2>Find support by topic</h2></div><div class="ct-grid"><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 5v15M3 4h5l4 2 4-2h5v14h-5l-4 2-4-2H3Z"></path></svg></span><h3>Courses &amp; admissions</h3><p>Explore programs, requirements and application options.</p><div class="ct-actions"><a class="ct-button" href="courses.html">View courses</a><a class="ct-button alt" href="student-portal.html">Apply to SIFA</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-3a8 8 0 0 1 16 0v3"></path></svg></span><h3>Student account &amp; classroom</h3><p>Manage your account and access eligible learning materials.</p><div class="ct-actions"><a class="ct-button" href="student-portal.html">Student Portal</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><rect height="15" rx="2" width="18" x="3" y="5"></rect><path d="M21 10h-6v5h6M16 12.5h.1"></path></svg></span><h3>Fees &amp; scholarships</h3><p>Find payment guidance and financial assistance information.</p><div class="ct-actions"><a class="ct-button" href="student-payments.html">Fees &amp; scholarships</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"></circle><path d="m8 12-2 9 6-3 6 3-2-9"></path></svg></span><h3>Certificates &amp; verification</h3><p>Learn about SIFA credentials or check an issued certificate.</p><div class="ct-actions"><a class="ct-button" href="verify.html">Verify certificate</a><a class="ct-button alt" href="certifications.html">Certification</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 5v15M3 4h5l4 2 4-2h5v14h-5l-4 2-4-2H3Z"></path></svg></span><h3>Learning resources</h3><p>Find learning guidance and practical activities.</p><div class="ct-actions"><a class="ct-button" href="resources.html">Browse resources</a></div></article><article class="ct-card"><span aria-hidden="true" class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"></path></svg></span><h3>Business &amp; partnerships</h3><p>Discuss corporate training, organizational learning or collaboration.</p><div class="ct-actions"><a class="ct-button" href="mailto:sifaglobalinstitute12@gmail.com?subject=Business%20and%20partnership%20inquiry">Email SIFA</a></div></article></div></div></section>
+<section><div class="container"><div class="ct-heading"><span class="ct-label">Frequently asked questions</span><h2>Quick answers</h2></div><div class="ct-faq"><details><summary>How can I apply for a course?</summary><p>Explore the <a class="ct-link" href="courses.html">course catalogue</a> and check application availability in the <a class="ct-link" href="student-portal.html">Student Portal</a>.</p></details><details><summary>Where can I ask about payments or scholarships?</summary><p>Visit <a class="ct-link" href="student-payments.html">Fees &amp; Scholarships</a> or contact SIFA by email for guidance. Availability depends on the program.</p></details><details><summary>What if I cannot access my student account?</summary><p>Use the sign-in or password recovery options in the <a class="ct-link" href="student-portal.html">Student Portal</a>. If the issue persists, email SIFA with a description of the problem.</p></details><details><summary>How can an employer verify a certificate?</summary><p>Use the <a class="ct-link" href="verify.html">certificate verification page</a> with the credential information requested there.</p></details></div><aside class="ct-note"><strong>Protect your information:</strong> Never send passwords, verification codes or payment card details by email or WhatsApp. Submit payment evidence only through the designated Student Portal process.</aside></div></section>
+<section class="ct-tint"><div class="container"><div class="ct-bottom"><div><h2>Ready to learn with SIFA?</h2><p>Explore training programs and check admission availability.</p></div><div class="ct-actions"><a class="ct-button alt" href="courses.html">Explore Courses</a><a class="ct-button alt" href="student-portal.html">Apply to SIFA</a></div></div></div></section></main>
 <footer class="site-footer">
 <div class="container">
 <div class="footer-grid">
@@ -508,19 +116,19 @@
 </div>
 <div>
 <h3>Contact</h3>
-<p>sifaglobalinstitute12@gmail.com</p>
-<p>Türkiye:<br/>+90 537 274 6944</p>
-<p>Rwanda:<br/>+250 782 817 643</p>
-<p>Rwanda:<br/>+250 796 965 639</p>
+<p><a href="mailto:sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a></p>
+<p>Türkiye: <a href="tel:+905372746944">+90 537 274 6944</a></p>
+<p>Founder · Rwanda: <a href="https://wa.me/250782817643" rel="noopener noreferrer" target="_blank">+250 782 817 643</a></p>
+<p>Country Coordinator · Rwanda: <a href="https://wa.me/250796965639" rel="noopener noreferrer" target="_blank">+250 796 965 639</a></p>
 <div aria-label="SIFA Global Institute social media" class="sifa-social-links" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;width:max-content!important;height:40px!important;margin:16px 0 0!important;padding:0!important;line-height:1!important;">
-<a aria-label="Instagram" href="https://instagram.com/sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#E4405F!important;text-decoration:none!important;" target="_blank" title="Instagram"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="none" height="18" rx="5" stroke="currentColor" stroke-width="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="2"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1.2"></circle></svg></a>
-<a aria-label="Facebook" href="https://facebook.com/SIFAGlobalInstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#1877F2!important;text-decoration:none!important;" target="_blank" title="Facebook"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1z" fill="currentColor"></path></svg></a>
-<a aria-label="LinkedIn" href="https://linkedin.com/in/sifa-global-institute-24a360288" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#0A66C2!important;text-decoration:none!important;" target="_blank" title="LinkedIn"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="currentColor" height="11" width="4" x="4" y="9"></rect><circle cx="6" cy="5.5" fill="currentColor" r="2"></circle><path d="M11 9h4v1.5c1-1.2 2.2-2 4.2-2 3.3 0 4.8 2.1 4.8 6v5.5h-4v-5c0-1.8-.6-3-2.1-3-1.5 0-2.1 1.1-2.1 3v5h-4V9z" fill="currentColor"></path></svg></a>
-<a aria-label="YouTube" href="https://youtube.com/@sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FF0000!important;text-decoration:none!important;" target="_blank" title="YouTube"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="currentColor" height="12" rx="4" width="19" x="2.5" y="6"></rect><path d="M10 9l5 3-5 3V9z" fill="#041d39"></path></svg></a>
-<a aria-label="TikTok" href="https://vm.tiktok.com/ZS9Dqdpa9k61u-7HzPe/" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#00F2EA!important;text-decoration:none!important;" target="_blank" title="TikTok"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M14 4h3c.3 1.8 1.3 3.1 3 3.7v3.1c-1.1-.1-2.1-.4-3-1v5.5c0 3.5-2.5 5.7-5.6 5.7-3 0-5.4-2.2-5.4-5.2 0-3.2 2.7-5.4 6-5.1v3.2c-1.4-.3-2.7.5-2.7 1.9 0 1.1.9 2 2 2 1.3 0 2.7-.8 2.7-2.8V4z" fill="currentColor"></path></svg></a>
-<a aria-label="X" href="https://x.com/sifaglobal12" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FFFFFF!important;text-decoration:none!important;" target="_blank" title="X"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M5 4h4.5l3.3 4.5L16.6 4H19l-5.1 5.8L20 20h-4.5l-3.8-5.1L7.2 20H4.8l5.5-6.3L5 4zm3.8 1.8H7.2l8.9 12.4h1.6L8.8 5.8z" fill="currentColor"></path></svg></a>
+<a aria-label="Instagram" href="https://instagram.com/sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#E4405F!important;text-decoration:none!important;" target="_blank" title="Instagram"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><rect fill="none" height="18" rx="5" stroke="currentColor" stroke-width="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="2"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1.2"></circle></svg></a>
+<a aria-label="Facebook" href="https://facebook.com/SIFAGlobalInstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#1877F2!important;text-decoration:none!important;" target="_blank" title="Facebook"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1z" fill="currentColor"></path></svg></a>
+<a aria-label="LinkedIn" href="https://linkedin.com/in/sifa-global-institute-24a360288" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#0A66C2!important;text-decoration:none!important;" target="_blank" title="LinkedIn"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><rect fill="currentColor" height="11" width="4" x="4" y="9"></rect><circle cx="6" cy="5.5" fill="currentColor" r="2"></circle><path d="M11 9h4v1.5c1-1.2 2.2-2 4.2-2 3.3 0 4.8 2.1 4.8 6v5.5h-4v-5c0-1.8-.6-3-2.1-3-1.5 0-2.1 1.1-2.1 3v5h-4V9z" fill="currentColor"></path></svg></a>
+<a aria-label="YouTube" href="https://youtube.com/@sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FF0000!important;text-decoration:none!important;" target="_blank" title="YouTube"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><rect fill="currentColor" height="12" rx="4" width="19" x="2.5" y="6"></rect><path d="M10 9l5 3-5 3V9z" fill="#041d39"></path></svg></a>
+<a aria-label="TikTok" href="https://vm.tiktok.com/ZS9Dqdpa9k61u-7HzPe/" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#00F2EA!important;text-decoration:none!important;" target="_blank" title="TikTok"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><path d="M14 4h3c.3 1.8 1.3 3.1 3 3.7v3.1c-1.1-.1-2.1-.4-3-1v5.5c0 3.5-2.5 5.7-5.6 5.7-3 0-5.4-2.2-5.4-5.2 0-3.2 2.7-5.4 6-5.1v3.2c-1.4-.3-2.7.5-2.7 1.9 0 1.1.9 2 2 2 1.3 0 2.7-.8 2.7-2.8V4z" fill="currentColor"></path></svg></a>
+<a aria-label="X" href="https://x.com/sifaglobal12" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FFFFFF!important;text-decoration:none!important;" target="_blank" title="X"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><path d="M5 4h4.5l3.3 4.5L16.6 4H19l-5.1 5.8L20 20h-4.5l-3.8-5.1L7.2 20H4.8l5.5-6.3L5 4zm3.8 1.8H7.2l8.9 12.4h1.6L8.8 5.8z" fill="currentColor"></path></svg></a>
 <a aria-label="WhatsApp — Rwanda contact" href="https://wa.me/250782817643" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#25D366!important;text-decoration:none!important;" target="_blank" title="WhatsApp — Rwanda contact">
-<svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.15 1.6 5.96L.12 24l6.32-1.66a11.87 11.87 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.47-8.42ZM12.1 21.75a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.52.07-.8.37-.28.3-1.05 1.02-1.05 2.49s1.08 2.89 1.23 3.09c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" fill="currentColor"></path></svg>
+<svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewBox="0 0 24 24"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.15 1.6 5.96L.12 24l6.32-1.66a11.87 11.87 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.47-8.42ZM12.1 21.75a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.52.07-.8.37-.28.3-1.05 1.02-1.05 2.49s1.08 2.89 1.23 3.09c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" fill="currentColor"></path></svg>
 </a>
 </div>
 </div>

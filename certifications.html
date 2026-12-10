@@ -7,9 +7,42 @@
 <title>Certifications | SIFA Global Institute</title>
 <meta content="Explore SIFA Global Institute certificates, certification pathways, assessment standards, and credential verification." name="description"/>
 <link href="styles.css" rel="stylesheet"/>
-<link rel="icon" type="image/png" href="assets/sifa-logo.png">
+<link rel="icon" type="image/webp" href="assets/sifa-logo.webp">
+<link rel="canonical" href="https://sifaglobalinstitute.pages.dev/certifications.html">
+<style>
+.sifa-cert{--c-navy:#062a52;--c-green:#116b41;--c-lime:#9af45f;--c-muted:#52677f}
+.sifa-cert main section{padding:44px 0;margin:0;scroll-margin-top:100px}
+.sifa-cert main h2{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.15;margin:8px 0 12px;color:var(--c-navy)}
+.sifa-cert main h3{font-size:1.15rem;line-height:1.3;color:var(--c-navy);margin:10px 0 8px}
+.sifa-cert main p{margin:0 0 12px;color:var(--c-muted);line-height:1.65}
+.sifa-cert .c-label{display:block;font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c-green)}
+.sifa-cert .c-heading{max-width:720px;margin:0 auto 24px;text-align:center}
+.sifa-cert .c-hero{background:linear-gradient(125deg,#062a52,#0b4f8a 62%,#116b50);color:white;padding:48px 0}
+.sifa-cert .c-hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:32px;align-items:center}
+.sifa-cert .c-hero h1{font-size:clamp(2.2rem,4.5vw,3.9rem);line-height:1.08;margin:12px 0 16px;color:white}
+.sifa-cert .c-hero p{color:#e4edf6;max-width:650px}.sifa-cert .c-hero .c-label{color:var(--c-lime)}
+.sifa-cert .c-verify{background:white;border-radius:18px;padding:24px;border-top:4px solid #54c62f;box-shadow:0 12px 30px #041d3929;min-width:0}
+.sifa-cert .c-verify h2{font-size:1.55rem}.sifa-cert .c-verify p{color:var(--c-muted);font-size:.95rem}.sifa-cert .c-verify .btn{width:100%}
+.sifa-cert main .btn{min-height:44px;padding:11px 18px;line-height:1.4;text-align:center;max-width:100%;white-space:normal}
+.sifa-cert main .btn-primary{background:var(--c-green);color:white}.sifa-cert main .btn-primary:hover{background:#0a5030}
+.sifa-cert .c-hero .c-outline{color:white;border:1px solid #bed8e8;background:transparent}.sifa-cert .c-hero .c-outline:hover{background:#ffffff20}
+.sifa-cert .c-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.sifa-cert .c-card{padding:22px;border:1px solid #dce6ee;border-top:3px solid #62c78a;border-radius:16px;background:white;min-width:0;box-shadow:0 6px 18px #062a5209}
+.sifa-cert .c-card p:last-child{margin-bottom:0}.sifa-cert .c-card ul{padding:0;margin:14px 0 0;list-style:none;display:grid;gap:8px;color:var(--c-muted)}
+.sifa-cert .c-card li{display:flex;gap:9px;align-items:baseline}.sifa-cert .c-card li::before{content:'✓';color:var(--c-green);font-weight:800;flex:none}
+.sifa-cert .c-icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#eaf7ef;color:var(--c-green);font-weight:800}.sifa-cert .c-icon svg{width:23px;height:23px}
+.sifa-cert .c-light{background:#f4f8fb}.sifa-cert .c-four{grid-template-columns:repeat(4,minmax(0,1fr))}.sifa-cert .c-four .c-card{padding:18px}
+.sifa-cert .c-assess{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.sifa-cert .c-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;list-style:none;margin:0}.sifa-cert .c-skills li{padding:10px 12px;background:#f4f8fb;border:1px solid #dce6ee;border-radius:9px;font-size:.9rem;color:var(--c-navy);font-weight:650}
+.sifa-cert .c-notice{border-left:4px solid #16834c;border-radius:10px;background:#fff;padding:20px 24px}.sifa-cert .c-notice h2{font-size:1.4rem}.sifa-cert .c-notice p:last-child{margin-bottom:0}
+.sifa-cert .c-faq{display:grid;gap:10px;max-width:900px;margin:auto}.sifa-cert details{border:1px solid #dce6ee;background:#fff;border-radius:12px;padding:14px 18px}.sifa-cert summary{font-weight:750;color:var(--c-navy);cursor:pointer}.sifa-cert details p{margin:10px 0 0}
+.sifa-cert .c-cta{background:linear-gradient(125deg,#062a52,#116b50);border-radius:18px;padding:24px 28px;display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap}.sifa-cert .c-cta h2{color:white}.sifa-cert .c-cta p{color:#e4edf6;margin:0}.sifa-cert .c-cta .btn-primary{background:var(--c-lime);color:#092c25}.sifa-cert .c-cta .btn-primary:hover{background:#b9fa91}.sifa-cert .c-cta .btn-secondary{color:white;border-color:#b6d4e6}.sifa-cert .c-cta .btn-secondary:hover{background:#ffffff20}
+.sifa-cert .c-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.sifa-cert .c-cta .c-actions{margin:0}.sifa-cert a:focus-visible,.sifa-cert button:focus-visible,.sifa-cert summary:focus-visible{outline:3px solid #54c62f;outline-offset:4px}.sifa-cert footer .sifa-social-links{flex-wrap:wrap!important;width:100%!important;height:auto!important;gap:8px!important}.sifa-cert footer .footer-grid>*{min-width:0;overflow-wrap:anywhere}.sifa-cert footer{padding-top:36px}.sifa-cert .footer-bottom{margin-top:24px}.sifa-cert .topbar .container span:last-child{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px){.sifa-cert main section{padding:32px 0}.sifa-cert .c-hero-grid,.sifa-cert .c-assess{grid-template-columns:1fr;gap:20px}.sifa-cert .c-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sifa-cert .c-grid:not(.c-four){grid-template-columns:1fr}.sifa-cert .c-four{gap:10px}.sifa-cert .c-four .c-card{padding:13px}.sifa-cert .c-skills{grid-template-columns:1fr}.sifa-cert .c-actions .btn{flex:1 1 100%}.sifa-cert .c-cta{padding:20px}.sifa-cert .c-cta .c-actions{width:100%}.sifa-cert .c-verify{padding:18px}}
+@media(prefers-reduced-motion:reduce){.sifa-cert main .btn{transition:none;transform:none}}
+</style>
 </head>
-<body>
+<body class="sifa-cert">
 <!-- TOP BAR -->
 <div class="topbar">
 <div class="container">
@@ -20,7 +53,7 @@
 <header>
 <div class="container nav">
 <a class="brand" href="index.html">
-<img alt="SIFA Global Institute logo" src="assets/sifa-logo.png"/>
+<img alt="SIFA Global Institute logo" src="assets/sifa-logo.webp"/>
 <span>
                 SIFA Global Institute
                 <small>Software Institute for Financial Accountants</small>
@@ -34,7 +67,7 @@
 <li><a href="founder.html">Founder</a></li>
 <li><a href="courses.html">Courses</a></li>
 <li><a href="learning.html">Learning</a></li>
-<li><a class="active" href="certifications.html">Certification</a></li>
+<li><a class="active" aria-current="page" href="certifications.html">Certification</a></li>
 <li><a href="resources.html">Resources</a></li>
 <li><a href="ai-support.html">SIFA AI</a></li>
 <li><a href="student-payments.html">Fees &amp; Scholarships</a></li><li><a href="contact.html">Contact</a></li>
@@ -43,328 +76,21 @@
 </nav>
 </div>
 </header>
-<!-- HERO -->
-<section class="page-hero">
-<div class="container">
-<span class="eyebrow">SIFA CREDENTIALS</span>
-<h1>
-                Demonstrate What You Know.
-                Show What You Can Do.
-            </h1>
-<p>
-                SIFA Global Institute provides practical learning and
-                assessment pathways designed to help learners demonstrate
-                knowledge and practical skills in accounting technology,
-                financial systems, and digital professional tools.
-            </p>
-</div>
-</section>
-<!-- INTRODUCTION -->
-<section class="section">
-<div class="container">
-<div class="section-heading">
-<span class="eyebrow">OUR APPROACH</span>
-<h2>
-                    Certification Should Reflect Practical Learning
-                </h2>
-<p>
-                    At SIFA, certification is connected to learning,
-                    practice, assessment, and demonstrated understanding.
-                    Our goal is to make credentials meaningful by connecting
-                    them to practical skills rather than simply attendance.
-                </p>
-</div>
-<!-- CERTIFICATE CARDS -->
-<div class="card-grid">
-<article class="info-card">
-<div class="card-number">01</div>
-<h3>
-                        Certificate of Completion
-                    </h3>
-<p>
-                        Awarded to learners who successfully complete a
-                        designated SIFA training program according to the
-                        applicable course requirements.
-                    </p>
-<ul>
-<li>Structured learning program</li>
-<li>Required learning activities</li>
-<li>Course completion requirements</li>
-<li>Certificate issued according to SIFA procedures</li>
-</ul>
-</article>
-<article class="info-card">
-<div class="card-number">02</div>
-<h3>
-                        Certificate of Proficiency
-                    </h3>
-<p>
-                        Designed for programs that include an assessment of
-                        practical knowledge and skills in a defined subject
-                        area.
-                    </p>
-<ul>
-<li>Defined learning objectives</li>
-<li>Practical exercises</li>
-<li>Knowledge and skills assessment</li>
-<li>Performance evaluated against SIFA requirements</li>
-</ul>
-</article>
-<article class="info-card">
-<div class="card-number">03</div>
-<h3>
-                        Future Professional Certification
-                    </h3>
-<p>
-                        SIFA plans to develop additional professional
-                        certification pathways as its programs, assessment
-                        systems, partnerships, and institutional capacity
-                        continue to grow.
-                    </p>
-<ul>
-<li>Advanced assessments</li>
-<li>Specialized technology skills</li>
-<li>Professional development pathways</li>
-<li>Future industry-aligned programs</li>
-</ul>
-</article>
-</div>
-</div>
-</section>
-<!-- LEARNING TO CREDENTIAL -->
-<section class="section section-alt">
-<div class="container">
-<div class="section-heading">
-<span class="eyebrow">LEARNING TO CREDENTIAL</span>
-<h2>
-                    Learn. Practice. Apply. Demonstrate.
-                </h2>
-<p>
-                    SIFA connects its educational process to practical
-                    outcomes. Learners first understand the concepts, then
-                    practice them, apply them in realistic situations, and
-                    where applicable demonstrate their knowledge or skills
-                    through assessment.
-                </p>
-</div>
-<div class="process-grid">
-<div class="process-step">
-<span>01</span>
-<h3>Learn</h3>
-<p>
-                        Understand the accounting, financial, or technology
-                        concepts behind the subject.
-                    </p>
-</div>
-<div class="process-step">
-<span>02</span>
-<h3>Practice</h3>
-<p>
-                        Work through guided exercises using realistic
-                        examples and simulated business situations.
-                    </p>
-</div>
-<div class="process-step">
-<span>03</span>
-<h3>Apply</h3>
-<p>
-                        Use the knowledge and tools to complete practical
-                        tasks and solve relevant problems.
-                    </p>
-</div>
-<div class="process-step">
-<span>04</span>
-<h3>Demonstrate</h3>
-<p>
-                        Where required, demonstrate knowledge or practical
-                        proficiency through SIFA's applicable assessment
-                        process.
-                    </p>
-</div>
-</div>
-</div>
-</section>
-<!-- ASSESSMENT STANDARDS -->
-<section class="section">
-<div class="container">
-<div class="two-column">
-<div>
-<span class="eyebrow">
-                        ASSESSMENT
-                    </span>
-<h2>
-                        Practical Assessment Principles
-                    </h2>
-<p>
-                        SIFA aims to make assessment relevant to the skills
-                        learners are expected to use in practical
-                        professional environments.
-                    </p>
-<p>
-                        Depending on the program, assessment activities may
-                        include practical exercises, assignments, projects,
-                        quizzes, case studies, demonstrations, or other
-                        appropriate evaluation methods.
-                    </p>
-</div>
-<div class="feature-box">
-<h3>
-                        What Assessment Can Evaluate
-                    </h3>
-<ul>
-<li>Conceptual understanding</li>
-<li>Accuracy of accounting processes</li>
-<li>Software operation</li>
-<li>Financial data handling</li>
-<li>Problem-solving ability</li>
-<li>Practical task completion</li>
-<li>Interpretation of financial information</li>
-</ul>
-</div>
-</div>
-</div>
-</section>
-<!-- CREDENTIAL VERIFICATION -->
-<section class="section section-dark">
-<div class="container">
-<div class="verification-content">
-<span class="eyebrow">
-                    CREDENTIAL VERIFICATION
-                </span>
-<h2>
-                    Verify a SIFA Certificate
-                </h2>
-<p>
-                    SIFA is developing a structured credential verification
-                    system to help confirm certificates issued through its
-                    programs.
-                </p>
-<p>
-                    When the verification system is fully operational,
-                    authorized users will be able to verify relevant
-                    certificate information using a certificate number,
-                    verification code, or other approved credential
-                    identifier.
-                </p>
-<a class="btn btn-primary" href="verify.html">
-                    Check Certificate
-                </a>
-</div>
-</div>
-</section>
-<!-- IMPORTANT NOTICE -->
-<section class="section">
-<div class="container">
-<div class="notice-box">
-<span class="eyebrow">
-                    IMPORTANT INFORMATION
-                </span>
-<h2>
-                    Understanding SIFA Certificates
-                </h2>
-<p>
-                    SIFA Global Institute certificates represent the
-                    completion of and/or demonstrated proficiency within
-                    specific SIFA training and assessment requirements.
-                </p>
-<p>
-                    Unless explicitly stated otherwise, SIFA certificates
-                    do not constitute a government-issued professional
-                    license, university degree, statutory professional
-                    qualification, or legal authorization to practice a
-                    regulated profession.
-                </p>
-<p>
-                    Any future professional certification, accreditation,
-                    institutional partnership, or externally recognized
-                    credential will be communicated only when the relevant
-                    arrangement or recognition has actually been
-                    established.
-                </p>
-</div>
-</div>
-</section>
-<!-- WHY CREDENTIALS MATTER -->
-<section class="section section-alt">
-<div class="container">
-<div class="section-heading">
-<span class="eyebrow">
-                    PROFESSIONAL DEVELOPMENT
-                </span>
-<h2>
-                    Build Skills. Build Evidence. Build Your Future.
-                </h2>
-<p>
-                    A certificate is most valuable when it represents real
-                    learning and practical effort. SIFA therefore encourages
-                    learners to combine their certificates with portfolios,
-                    practical projects, professional experience, and
-                    continuous development.
-                </p>
-</div>
-<div class="card-grid">
-<article class="info-card">
-<h3>
-                        Skills
-                    </h3>
-<p>
-                        Develop practical knowledge in accounting software,
-                        financial systems, spreadsheets, reporting tools,
-                        and digital professional workflows.
-                    </p>
-</article>
-<article class="info-card">
-<h3>
-                        Evidence
-                    </h3>
-<p>
-                        Use projects, assessments, exercises, and completed
-                        learning activities to demonstrate what you have
-                        learned.
-                    </p>
-</article>
-<article class="info-card">
-<h3>
-                        Growth
-                    </h3>
-<p>
-                        Continue building your professional capabilities
-                        through advanced learning and practical experience.
-                    </p>
-</article>
-</div>
-</div>
-</section>
-<!-- CTA -->
-<section class="section cta-section">
-<div class="container">
-<div class="cta-box">
-<span class="eyebrow">
-                    START YOUR JOURNEY
-                </span>
-<h2>
-                    Ready to Build Practical Skills?
-                </h2>
-<p>
-                    Explore SIFA programs and choose a learning pathway that
-                    matches your current goals and experience.
-                </p>
-<div class="cta-actions">
-<a class="btn btn-primary" href="courses.html">
-                        Explore Courses
-                    </a>
-<a class="btn btn-secondary" href="student-portal.html">
-                        Apply to SIFA
-                    </a>
-</div>
-</div>
-</div>
-</section>
+<main id="main-content">
+<section class="c-hero"><div class="container c-hero-grid"><div><span class="c-label">SIFA credentials</span><h1>Certificates that reflect practical learning.</h1><p>Explore SIFA training credentials, course completion requirements and practical assessment in accounting, finance and business technology.</p><div class="c-actions"><a class="btn c-outline" href="#certificate-types">Explore certificates</a></div></div><aside class="c-verify" aria-labelledby="verify-title"><span class="c-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-12V5l-8-3-8 3v5c0 8 8 12 8 12Z"/><path d="m9 12 2 2 4-4"/></svg></span><h2 id="verify-title">Verify a SIFA certificate</h2><p>Use the official certificate verification page to check an issued credential. Have your certificate identifier ready.</p><a class="btn btn-primary" href="verify.html">Verify Certificate →</a></aside></div></section>
+<section id="certificate-types"><div class="container"><div class="c-heading"><span class="c-label">Credential types</span><h2>Learning and proficiency</h2><p>Certificate eligibility depends on the requirements of the selected program.</p></div><div class="c-grid"><article class="c-card"><span class="c-icon" aria-hidden="true">01</span><h3>Certificate of Completion</h3><p>For learners who successfully complete a designated SIFA training program.</p><ul><li>Structured learning program</li><li>Required learning activities</li><li>Applicable course completion requirements</li><li>Issuance according to SIFA procedures</li></ul></article><article class="c-card"><span class="c-icon" aria-hidden="true">02</span><h3>Certificate of Proficiency</h3><p>For programs that include assessment of practical knowledge and skills in a defined subject area.</p><ul><li>Defined learning objectives</li><li>Practical exercises</li><li>Knowledge and skills assessment</li><li>Performance evaluated against SIFA requirements</li></ul></article></div></div></section>
+<section class="c-light"><div class="container"><div class="c-heading"><span class="c-label">Learning to credential</span><h2>Learn. Practice. Apply. Demonstrate.</h2></div><div class="c-grid c-four"><article class="c-card"><span class="c-icon">01</span><h3>Learn</h3><p>Understand the concepts behind the subject.</p></article><article class="c-card"><span class="c-icon">02</span><h3>Practice</h3><p>Work through guided exercises and realistic examples.</p></article><article class="c-card"><span class="c-icon">03</span><h3>Apply</h3><p>Use professional tools to complete practical tasks.</p></article><article class="c-card"><span class="c-icon">04</span><h3>Demonstrate</h3><p>Show knowledge and skills through assessment where required.</p></article></div></div></section>
+<section><div class="container c-assess"><div><span class="c-label">Assessment</span><h2>Practical assessment principles</h2><p>Assessment connects learning with skills used in professional environments. Depending on the program, activities may include exercises, assignments, projects, quizzes, case studies or demonstrations.</p><p>Combine your credential with practical projects, portfolios and continued learning.</p></div><div class="c-card"><h3>What assessment can evaluate</h3><ul class="c-skills"><li>Conceptual understanding</li><li>Accounting accuracy</li><li>Software operation</li><li>Financial data handling</li><li>Problem-solving</li><li>Practical task completion</li><li>Financial interpretation</li></ul></div></div></section>
+<section class="c-light"><div class="container"><div class="c-notice"><span class="c-label">Credential information</span><h2>Understanding your SIFA certificate</h2><p>SIFA certificates represent completion and/or demonstrated proficiency within specific SIFA training and assessment requirements.</p><p>They are not university degrees, government-issued professional licenses, statutory professional qualifications or authorization to practice a regulated profession, unless explicitly stated otherwise. External recognition should not be assumed.</p></div></div></section>
+<section><div class="container"><div class="c-heading"><span class="c-label">Certificate support</span><h2>Frequently asked questions</h2></div><div class="c-faq"><details><summary>Does every program have the same certificate requirements?</summary><p>No. Requirements depend on the selected training program and its applicable assessment process. See the <a href="courses.html" style="color:#116b41;text-decoration:underline">course catalogue</a> or contact SIFA for details.</p></details><details><summary>Where can I check a certificate?</summary><p>Open the <a href="verify.html" style="color:#116b41;text-decoration:underline">certificate verification page</a> and follow its instructions.</p></details><details><summary>Who can help with certificate questions?</summary><p>Use the <a href="contact.html" style="color:#116b41;text-decoration:underline">SIFA contact page</a> for assistance with credential requirements or verification.</p></details></div></div></section>
+<section class="c-light"><div class="container"><div class="c-cta"><div><h2>Build skills. Demonstrate your knowledge.</h2><p>Find the training program that matches your goals.</p></div><div class="c-actions"><a class="btn btn-primary" href="courses.html">Explore Courses</a><a class="btn btn-secondary" href="student-portal.html">Apply to SIFA</a></div></div></div></section>
+</main>
 <!-- FOOTER -->
 <footer class="site-footer">
 <div class="container footer-grid">
 <div>
 <img alt="SIFA Global Institute Logo" class="footer-logo" src="assets/sifa-logo.webp"/>
+<h3>SIFA Global Institute</h3>
 <p>
                     Empowering Financial Professionals Through Technology.
                 </p>
