@@ -528,6 +528,9 @@
 .ai-page #aiForm .ai-clear{background:#edf3f8;color:#102e52;border-radius:12px;min-height:44px}
 .ai-page #aiForm button:focus-visible{outline:3px solid #16834c;outline-offset:2px}
 @media(max-width:700px){.ai-input-top{padding:10px 12px}.ai-form-toolbar{padding:12px;align-items:stretch}.ai-page #aiForm .ai-actions{width:100%;flex-wrap:wrap}.ai-page #aiForm .ai-actions button{flex:1 1 130px}.ai-input-hint{display:none}}
+
+/* Compact chat-first layout */
+.ai-page .ai-main{padding:24px 0 32px}.ai-page .ai-main>.container{max-width:1000px;width:calc(100% - 32px);margin:auto}.ai-page .ai-chat{width:100%;border-radius:16px}.ai-page .ai-chat-head{padding:12px 18px;gap:12px;background:linear-gradient(115deg,#eaf2fc,#e5f7ef)}.ai-page .ai-chat-title h1{font-size:25px;margin:0;color:#102e52;line-height:1.2}.ai-page .ai-chat-title>img{width:40px;height:40px}.ai-page .ai-founder-card{padding:6px 10px;gap:8px;box-shadow:none}.ai-page .ai-founder-card>img{width:36px;height:36px}.ai-page .ai-founder-info span{display:none}.ai-page .ai-founder-info a{margin:0;padding:5px 10px}.ai-page .ai-conversation{min-height:clamp(220px,43vh,480px);max-height:60vh;display:flex;flex-direction:column;gap:12px;padding:16px 20px}.ai-page .ai-message{margin:0;padding:12px 15px;max-width:92%;line-height:1.55;align-self:flex-start}.ai-page .ai-message.user{align-self:flex-end;white-space:pre-wrap}.ai-page .ai-message.assistant{white-space:normal}.ai-page .ai-message.assistant p{margin:6px 0}.ai-page .ai-message.assistant ul{padding-inline-start:20px;margin:6px 0}.ai-page .ai-form{padding:12px 18px;border-top:0}.ai-page .ai-form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ai-page .ai-input-shell{margin:0;box-shadow:none}.ai-page #aiForm #question{min-height:64px;max-height:180px;padding:12px 14px;resize:vertical}.ai-page .ai-form-toolbar{padding:7px 10px;justify-content:flex-end}.ai-page #aiForm .ai-actions{width:auto;flex-wrap:nowrap}.ai-page #aiForm .ai-actions button{flex:initial;min-height:40px;padding:8px 16px}.ai-privacy{font-size:12px;color:#52677f;text-align:center;margin:9px 0 0;line-height:1.5}.ai-status:empty{display:none}.ai-status{margin:6px 0}.ai-page .ai-clear-dialog{margin:8px 18px}.ai-page .ai-loading-indicator{white-space:normal}.ai-page .ai-message.assistant strong{color:#102e52}@media(max-width:700px){.ai-page .ai-main{padding:12px 0 20px}.ai-page .ai-main>.container{width:calc(100% - 20px)}.ai-page .ai-chat-head{padding:10px 12px}.ai-page .ai-founder-card{width:auto}.ai-page .ai-founder-info strong{display:none}.ai-page .ai-conversation{padding:12px;min-height:240px}.ai-page .ai-form{padding:10px}.ai-page .ai-message{max-width:96%}}
 </style>
 <link rel="icon" type="image/png" href="assets/sifa-logo.png">
 <link rel="canonical" href="https://sifaglobalinstitute.pages.dev/ai-support.html">
@@ -559,18 +562,7 @@
 </div>
 </header>
 <main class="ai-page">
-<section class="ai-hero">
-<div class="container">
-<div class="breadcrumb"><a href="learning.html">Learning</a>   /   AI Support</div>
-<span class="eyebrow">LEARNING SUPPORT</span>
-<h1>Ask SIFA AI</h1>
-<p>SIFA AI Support is designed to help visitors and learners understand SIFA Global Institute, its programs, learning model, applications, certificates, scholarships, and technology-focused education.</p>
-<div class="hero-actions">
-<a class="ai-primary" href="#ask">Ask a Question</a>
-<a class="ai-secondary" href="learning.html">Back to Learning</a>
-</div>
-</div>
-</section>
+
 <section class="ai-main" id="ask">
 <div class="container">
 <div class="ai-layout">
@@ -579,8 +571,8 @@
   <div class="ai-chat-title">
     <img src="assets/sifa-logo.png" alt="SIFA Global Institute logo">
     <div>
-      <h2>SIFA AI Learning Assistant</h2>
-      <p>Learn. Practice. Apply.</p>
+      <h1>SIFA AI</h1>
+      <p>Learning assistant</p>
     </div>
   </div>
 
@@ -590,7 +582,7 @@
       <strong>Jean Bosco NKURIKIYUMUKIZA</strong>
       <span>Founder &amp; CEO</span>
       <a href="https://wa.me/250782817643" target="_blank" rel="noopener noreferrer">
-        Ask Founder on WhatsApp
+        Contact Founder
       </a>
     </div>
   </div>
@@ -604,55 +596,35 @@
 </div>
 </div>
 <form class="ai-form" id="aiForm">
-  <label for="question">Ask SIFA AI anything about SIFA or its learning areas</label>
+  <label for="question">Your message</label>
 
   <div class="ai-input-shell">
-    <div class="ai-input-top">
-      <span class="ai-input-badge">SIFA AI</span>
-      <span class="ai-input-hint">Press Enter to send • Shift + Enter for a new line</span>
-    </div>
+    
 
     <textarea
       id="question"
       maxlength="4000"
-      placeholder="Type your question here... For example: What courses does SIFA offer?"
+      placeholder="Ask SIFA AI…"
     ></textarea>
 
     <div class="ai-form-toolbar">
-      <div class="ai-form-note">
-        You can ask about courses, fees, scholarships, certificates, applications, and learning support.
-      </div>
+      
 
       <div class="ai-actions">
-        <button class="ai-ask" type="submit">Ask SIFA AI</button>
-        <button class="ai-clear" id="clearQuestion" type="button">Clear conversation</button>
+        <button class="ai-ask" type="submit">Send</button>
+        <button class="ai-clear" id="clearQuestion" type="button">New chat</button>
       </div>
     </div>
   </div>
 
-  <p class="ai-status">
-    Online questions and recent conversation may be sent to an external AI provider.
-    Do not enter passwords, payment credentials, identity documents or private student records.
-  </p>
-
-  <div class="ai-status">
-    SIFA AI provides educational guidance using institutional reference answers and an online assistant.
-    For official SIFA decisions or private records, contact SIFA directly.
-  </div>
+  <p class="ai-status" role="status" aria-live="polite"></p>
+<p class="ai-privacy">AI can make mistakes. Messages may be sent to an external AI provider. Do not share private information. <a href="privacy.html">Privacy</a></p>
 
   <div aria-live="polite" class="ai-answer" id="aiAnswer"></div>
 </form>
 </div>
 </div>
-<div class="ai-boundary">
-<strong>Accuracy matters.</strong>
-<p>SIFA AI should clearly distinguish official SIFA information from general educational guidance. It should never invent course availability, fees, scholarships, admission decisions, student records, or professional qualifications.</p>
-</div>
-<div class="ai-cta">
-<h2>Learn. Practice. Apply.</h2>
-<p>Use SIFA AI as a support tool alongside SIFA's courses, practical exercises, learning materials, and direct institutional support.</p>
-<a href="courses.html">Explore SIFA Courses</a>
-</div>
+
 </div>
 </section>
 </main>
@@ -1105,9 +1077,9 @@ function appendMessageWithLinks(container, text) {
       continue;
     }
 
-    if (/^[-*_]{3,}$/.test(trimmed)) { list = null; container.appendChild(document.createElement("hr")); continue; }
+    if (/^[-*_]{3,}$/.test(trimmed)) { list = null; continue; }
     if (trimmed.startsWith("> ")) { list = null; const quote = document.createElement("blockquote"); appendInline(quote, trimmed.slice(2)); container.appendChild(quote); continue; }
-    const item = trimmed.match(/^[-*]\s+(.+)$/);
+    const item = trimmed.match(/^[-*+]\s+(.+)$/);
 
     if (item) {
       if (!list) {
@@ -1123,7 +1095,7 @@ function appendMessageWithLinks(container, text) {
 
     list = null;
 
-    const heading = trimmed.match(/^#{1,3}\s+(.+)$/);
+    const heading = trimmed.match(/^#{1,6}\s+(.+)$/);
     const paragraph = document.createElement("p");
 
     appendInline(paragraph, heading ? heading[1] : trimmed);
@@ -1140,7 +1112,6 @@ function appendMessageWithLinks(container, text) {
   }
 }
 
-
 function renderConversation(){
   conversationEl.replaceChildren();
   if(!conversation.length){
@@ -1149,7 +1120,7 @@ function renderConversation(){
     const label = document.createElement("small");
     label.textContent = "SIFA AI";
     const body = document.createElement("div");
-    body.textContent = "Hello! I’m SIFA AI. Ask me about SIFA, accounting, business software, learning, or general topics. You can continue the conversation and edit your messages.";
+    body.textContent = "Hello! How can I help you today?";
     welcome.append(label, body);
     conversationEl.appendChild(welcome);
     return;
@@ -1160,7 +1131,8 @@ function renderConversation(){
     const label = document.createElement("small");
     label.textContent = message.role === "user" ? "You" : "SIFA AI";
     const body = document.createElement("div");
-    appendMessageWithLinks(body, message.text);
+    if (message.role === "assistant") appendMessageWithLinks(body, message.text);
+    else body.textContent = message.text;
     bubble.append(label, body);
     if(message.role === "user"){
       const edit = document.createElement("button");
@@ -1228,7 +1200,7 @@ async function submitSifaQuestion(event){
   if(aiIsResponding) return false;
   const q = questionEl.value.trim();
   if(!q) {
-    if(aiStatus) aiStatus.textContent = "Please type a question before selecting Ask SIFA AI.";
+    if(aiStatus) aiStatus.textContent = "Enter a question first.";
     questionEl.focus();
     return false;
   }
@@ -1257,7 +1229,7 @@ conversationEl.scrollTop = conversationEl.scrollHeight;
   }
   try {
     const directAnswer = publicSifaAnswer(q);
-    if(directAnswer){conversation.push({role:"assistant",text:directAnswer});conversation=conversation.slice(-80);saveConversation();renderConversation();questionEl.value="";if(aiStatus) aiStatus.textContent="SIFA AI has responded.";return false;}
+    if(directAnswer){conversation.push({role:"assistant",text:directAnswer});conversation=conversation.slice(-80);saveConversation();renderConversation();questionEl.value="";if(aiStatus) aiStatus.textContent="";return false;}
     const supabaseConfig = window.SIFA_SUPABASE_CONFIG;
 
 if (!supabaseConfig?.url || !supabaseConfig?.anonKey) {
@@ -1300,7 +1272,7 @@ const answer = data.answer;
     saveConversation();
     renderConversation();
     questionEl.value = "";
-    if(aiStatus) aiStatus.textContent = "SIFA AI has responded. You can ask a follow-up question.";
+    if(aiStatus) aiStatus.textContent = "";
     conversationEl.scrollIntoView({behavior:"smooth", block:"nearest"});
   } catch(error) {
     console.error("SIFA AI response error:", error);
@@ -1310,7 +1282,7 @@ const answer = data.answer;
     aiIsResponding = false;
     if(askButton) {
       askButton.disabled = false;
-      askButton.textContent = "Ask SIFA AI";
+      askButton.textContent = "Send";
     }
     questionEl.focus();
   }
