@@ -531,6 +531,42 @@
 
 /* Compact chat-first layout */
 .ai-page .ai-main{padding:24px 0 32px}.ai-page .ai-main>.container{max-width:1000px;width:calc(100% - 32px);margin:auto}.ai-page .ai-chat{width:100%;border-radius:16px}.ai-page .ai-chat-head{padding:12px 18px;gap:12px;background:linear-gradient(115deg,#eaf2fc,#e5f7ef)}.ai-page .ai-chat-title h1{font-size:25px;margin:0;color:#102e52;line-height:1.2}.ai-page .ai-chat-title>img{width:40px;height:40px}.ai-page .ai-founder-card{padding:6px 10px;gap:8px;box-shadow:none}.ai-page .ai-founder-card>img{width:36px;height:36px}.ai-page .ai-founder-info span{display:none}.ai-page .ai-founder-info a{margin:0;padding:5px 10px}.ai-page .ai-conversation{min-height:clamp(220px,43vh,480px);max-height:60vh;display:flex;flex-direction:column;gap:12px;padding:16px 20px}.ai-page .ai-message{margin:0;padding:12px 15px;max-width:92%;line-height:1.55;align-self:flex-start}.ai-page .ai-message.user{align-self:flex-end;white-space:pre-wrap}.ai-page .ai-message.assistant{white-space:normal}.ai-page .ai-message.assistant p{margin:6px 0}.ai-page .ai-message.assistant ul{padding-inline-start:20px;margin:6px 0}.ai-page .ai-form{padding:12px 18px;border-top:0}.ai-page .ai-form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ai-page .ai-input-shell{margin:0;box-shadow:none}.ai-page #aiForm #question{min-height:64px;max-height:180px;padding:12px 14px;resize:vertical}.ai-page .ai-form-toolbar{padding:7px 10px;justify-content:flex-end}.ai-page #aiForm .ai-actions{width:auto;flex-wrap:nowrap}.ai-page #aiForm .ai-actions button{flex:initial;min-height:40px;padding:8px 16px}.ai-privacy{font-size:12px;color:#52677f;text-align:center;margin:9px 0 0;line-height:1.5}.ai-status:empty{display:none}.ai-status{margin:6px 0}.ai-page .ai-clear-dialog{margin:8px 18px}.ai-page .ai-loading-indicator{white-space:normal}.ai-page .ai-message.assistant strong{color:#102e52}@media(max-width:700px){.ai-page .ai-main{padding:12px 0 20px}.ai-page .ai-main>.container{width:calc(100% - 20px)}.ai-page .ai-chat-head{padding:10px 12px}.ai-page .ai-founder-card{width:auto}.ai-page .ai-founder-info strong{display:none}.ai-page .ai-conversation{padding:12px;min-height:240px}.ai-page .ai-form{padding:10px}.ai-page .ai-message{max-width:96%}}
+
+/* SIFA AI — compact, responsive conversation workspace */
+.ai-page{background:linear-gradient(135deg,#edf4fa,#f5f9f7)}
+.ai-page .ai-main{padding:24px 0 28px}
+.ai-page .ai-main>.container{max-width:960px;width:calc(100% - 32px)}
+.ai-page .ai-chat{border-radius:18px;box-shadow:0 12px 36px rgba(9,43,80,.09)}
+.ai-page .ai-chat-head{background:linear-gradient(115deg,#092b50,#104d59);padding:14px 20px;border-bottom:3px solid #54c62f;gap:12px}
+.ai-page .ai-chat-title h1{color:#fff;font-size:23px}
+.ai-page .ai-chat-title p{color:#dcebf2;font-size:12px}
+.ai-page .ai-chat-title>img{width:42px;height:42px}
+.ai-page .ai-founder-card{background:rgba(255,255,255,.97);border:0;border-radius:12px}
+.ai-page .ai-founder-info a{background:#116b41}
+.ai-page .ai-conversation{min-height:0;max-height:52vh;max-height:52dvh;padding:18px 22px;gap:14px;background:#f7fafc;overflow-y:auto}
+.ai-page .ai-conversation.is-empty{max-height:none;overflow:visible;padding:22px 24px}
+.ai-page .ai-welcome{width:100%;max-width:680px;margin:0 auto;text-align:center}
+.ai-welcome img{width:54px;height:54px;object-fit:contain;margin:0 auto 8px;display:block}
+.ai-welcome h2{font-size:clamp(21px,3vw,29px);line-height:1.25;color:#092b50;margin:0 0 6px}
+.ai-welcome p{font-size:14px;color:#52677f;margin:0 0 16px}
+.ai-starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}
+.ai-page .ai-starter{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #d5e3e8;border-radius:10px;background:#fff;color:#092b50;font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:none}
+.ai-starter svg{width:20px;height:20px;flex:0 0 20px;color:#116b41}
+.ai-page .ai-starter:hover{background:#edf8f1;border-color:#16834c}
+.ai-page .ai-starter:focus-visible{outline:2px solid #16834c;outline-offset:2px}
+.ai-page .ai-message{max-width:94%;margin:0;line-height:1.6}
+.ai-page .ai-message.assistant{background:#fff;border:1px solid #dce6ee}
+.ai-page .ai-message.user{max-width:85%}
+.ai-page .ai-form{padding:12px 18px 13px}
+.ai-page .ai-input-shell{display:flex;align-items:flex-end;gap:6px;padding:6px;border-radius:14px}
+.ai-page #aiForm #question{flex:1;min-width:0;min-height:48px;max-height:140px;height:48px;padding:12px;resize:none;overflow-y:auto;font-size:16px}
+.ai-page .ai-form-toolbar{flex:0 0 auto;padding:0;border:0}
+.ai-page #aiForm .ai-actions{gap:6px;flex-wrap:nowrap;width:auto}
+.ai-page #aiForm .ai-actions button{min-height:42px;padding:9px 12px;flex:none;font-size:13px;border-radius:9px}
+.ai-page #aiForm .ai-ask:not(:disabled)::after{content:' ↑';font-size:17px;line-height:1}
+.ai-page .ai-privacy{font-size:11px;margin:9px 0 0}
+@media(max-width:600px){.ai-page .ai-main{padding:10px 0 18px}.ai-page .ai-main>.container{width:calc(100% - 16px)}.ai-page .ai-chat-head{padding:10px 12px}.ai-page .ai-chat-title{gap:8px}.ai-page .ai-chat-title h1{font-size:21px}.ai-page .ai-chat-title>img{width:34px;height:34px}.ai-page .ai-founder-card{padding:5px 7px}.ai-page .ai-founder-card>img{width:30px;height:30px}.ai-page .ai-conversation{padding:12px;max-height:48dvh}.ai-page .ai-conversation.is-empty{padding:18px 12px}.ai-welcome img{width:44px;height:44px}.ai-starters{gap:6px}.ai-page .ai-starter{font-size:12px;padding:8px;gap:6px}.ai-page .ai-form{padding:10px}.ai-page .ai-input-shell{flex-wrap:wrap}.ai-page #aiForm #question{flex-basis:100%}.ai-page .ai-form-toolbar{margin-left:auto}.ai-page .ai-message{max-width:98%}}
+
 </style>
 <link rel="icon" type="image/png" href="assets/sifa-logo.png">
 <link rel="canonical" href="https://sifaglobalinstitute.pages.dev/ai-support.html">
@@ -599,7 +635,7 @@
   <label for="question">Your message</label>
 
   <div class="ai-input-shell">
-    
+
 
     <textarea
       id="question"
@@ -608,7 +644,7 @@
     ></textarea>
 
     <div class="ai-form-toolbar">
-      
+
 
       <div class="ai-actions">
         <button class="ai-ask" type="submit">Send</button>
@@ -1114,14 +1150,31 @@ function appendMessageWithLinks(container, text) {
 
 function renderConversation(){
   conversationEl.replaceChildren();
+  conversationEl.classList.toggle("is-empty", !conversation.length);
   if(!conversation.length){
     const welcome = document.createElement("div");
-    welcome.className = "ai-message assistant";
-    const label = document.createElement("small");
-    label.textContent = "SIFA AI";
-    const body = document.createElement("div");
-    body.textContent = "Hello! How can I help you today?";
-    welcome.append(label, body);
+    welcome.className = "ai-welcome";
+    welcome.innerHTML = `<img src="assets/sifa-logo.webp" alt="" width="54" height="54"><h2>How can I help you today?</h2><p>Choose a topic or ask your own question.</p>`;
+    const starters = document.createElement("div");
+    starters.className = "ai-starters";
+    const topics = [
+      ["Explore courses", "What courses does SIFA offer?", '<path d="M3 5h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H3zM21 5h-5a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h5z"/>'],
+      ["Tuition fees", "What are the tuition fees?", '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M7 15h4"/>'],
+      ["Classroom access", "How can I access my classroom?", '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/>'],
+      ["Accounting help", "Explain debits and credits with an example.", '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/>']
+    ];
+    topics.forEach(([label, prompt, path]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ai-starter";
+      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+      const title = document.createElement("span");
+      title.textContent = label;
+      button.appendChild(title);
+      button.addEventListener("click", () => { questionEl.value = prompt; questionEl.focus(); });
+      starters.appendChild(button);
+    });
+    welcome.appendChild(starters);
     conversationEl.appendChild(welcome);
     return;
   }
@@ -1204,7 +1257,7 @@ async function submitSifaQuestion(event){
     questionEl.focus();
     return false;
   }
-  
+
 aiIsResponding = true;
 conversation.push({ role: "user", text: q });
 conversation = conversation.slice(-80);
