@@ -4,88 +4,43 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Learning | SIFA Global Institute</title>
-<meta content="SIFA Global Institute provides practical education in accounting software, financial systems and digital professional tools." name="description"/>
+<title>Online Learning &amp; Digital Classroom | SIFA Global Institute</title>
+<meta content="Explore SIFA online learning, practical accounting software training, digital classroom resources and student support." name="description"/>
 <link href="styles.css" rel="stylesheet"/>
-<link rel="icon" type="image/png" href="assets/sifa-logo.png">
+<link rel="icon" type="image/webp" href="assets/sifa-logo.webp">
 <style>
-/* SIFA Digital Learning Gateway — scoped to this page */
-.sifa-gateway{padding:42px 0;background:#f3f7fa}
-.sifa-gateway .sg-shell{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:#0b2545;border-radius:20px;overflow:hidden;box-shadow:0 15px 40px rgba(11,37,69,.12);border-top:4px solid #42bd35}
-.sifa-gateway .sg-intro{padding:clamp(24px,4vw,48px);background:linear-gradient(125deg,#0b2545,#123e70 75%,#105b65);color:#fff}
-.sifa-gateway .sg-kicker{display:block;color:#a4edb5;font-size:12px;letter-spacing:.13em;font-weight:800;text-transform:uppercase;margin-bottom:14px}
-.sifa-gateway .sg-intro h2{color:#fff;font-size:clamp(28px,3.4vw,43px);line-height:1.15;margin:0 0 15px;letter-spacing:-.025em}
-.sifa-gateway .sg-intro p{color:#e1eaf5;line-height:1.75;margin:0 0 24px;font-size:16px}
-.sifa-gateway .sg-features{display:grid;grid-template-columns:1fr 1fr;gap:12px;list-style:none;padding:0;margin:0}
-.sifa-gateway .sg-features li{display:flex;align-items:center;gap:9px;color:#fff;font-size:14px;line-height:1.5}
-.sifa-gateway .sg-features li::before{content:'✓';color:#a4edb5;font-weight:800}
-.sifa-gateway .sg-access{padding:clamp(24px,4vw,38px);background:#fff;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.sifa-gateway .sg-access h3,.sifa-gateway .sg-new h3{font-size:22px;color:#0b2545;margin:0 0 10px;line-height:1.25}
-.sifa-gateway .sg-access p,.sifa-gateway .sg-new p{color:#42566b;font-size:15px;line-height:1.7;margin:0 0 18px}
-.sifa-gateway a.sg-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 19px;border-radius:10px;font-weight:800;text-decoration:none;line-height:1.4;text-align:center;font-size:15px;border:1px solid #a8bdcf;color:#123e70;background:#fff;box-sizing:border-box}
-.sifa-gateway a.sg-primary{background:#117847;color:#fff;border-color:#117847;width:100%}
-.sifa-gateway a.sg-primary:hover{background:#0b5c36;color:#fff}
-.sifa-gateway a.sg-button:focus-visible,.sifa-gateway a.sg-contact:focus-visible{outline:3px solid #2181d3;outline-offset:4px}
-.sifa-gateway .sg-secure{margin:13px 0 0;color:#526579;font-size:13px;line-height:1.6}
-.sifa-gateway .sg-new{margin-top:18px;border:1px solid #d9e5ef;background:#fff;border-radius:16px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
-.sifa-gateway .sg-new-copy{flex:1 1 350px}.sifa-gateway .sg-new p{margin:0}
-.sifa-gateway .sg-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.sifa-gateway a.sg-contact{color:#117847;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:14px}
-@media(max-width:800px){.sifa-gateway .sg-shell{grid-template-columns:1fr}.sifa-gateway{padding:24px 0}}
-@media(max-width:420px){.sifa-gateway .sg-features{grid-template-columns:1fr}.sifa-gateway .sg-actions{width:100%}.sifa-gateway .sg-actions .sg-button{width:100%}}
+/* Learning page only — shared website styles remain unchanged. */
+.sifa-learning{--sl-navy:#062a52;--sl-green:#116b41;--sl-lime:#9af45f;--sl-muted:#52677b}
+.sl-main section{padding:clamp(32px,4.5vw,58px) 0}.sl-main h1,.sl-main h2,.sl-main h3{line-height:1.18;letter-spacing:-.025em}.sl-main h1{font-size:clamp(2.2rem,4.2vw,3.8rem);margin:12px 0 16px;color:white}.sl-main h2{font-size:clamp(1.65rem,3vw,2.4rem);margin:8px 0 12px}.sl-main h3{font-size:1.12rem;margin:10px 0 7px;color:var(--sl-navy)}.sl-main p{margin:0;color:var(--sl-muted);line-height:1.65}.sl-main .sl-kicker{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sl-green)}
+.sl-main .sl-hero{background:linear-gradient(120deg,#071a33,#0b4f8a 65%,#126b50);color:white;position:relative;border-bottom:4px solid #54c62f}.sl-hero .sl-kicker{color:var(--sl-lime)}.sl-hero p{color:#e0edf7;max-width:610px}.sl-hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,52px);align-items:center}.sl-access{background:white;border-radius:18px;padding:clamp(20px,3vw,30px);box-shadow:0 16px 40px #071a3340;border-top:4px solid #54c62f}.sl-access h2{font-size:1.55rem;color:var(--sl-navy)}.sl-access p{color:var(--sl-muted);font-size:.94rem}.sl-access .sl-small{font-size:.82rem;margin-top:12px}.sl-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.sl-main .sl-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 18px;border-radius:9px;font-weight:750;font-size:.94rem;background:var(--sl-green);color:white;border:1px solid transparent;text-align:center;transition:background .2s}.sl-main .sl-btn:hover{background:#0b5030;color:white}.sl-main .sl-lime{background:var(--sl-lime);color:var(--sl-navy)}.sl-main .sl-lime:hover{background:#b4fa87;color:var(--sl-navy)}.sl-main .sl-outline{background:white;color:var(--sl-navy);border-color:#bacbd9}.sl-main .sl-outline:hover{background:#e8f4ee;color:var(--sl-navy)}.sl-access .sl-btn{width:100%;margin-top:16px}.sl-main a:focus-visible,.sl-main summary:focus-visible{outline:3px solid #168a65;outline-offset:4px}.sl-hero a:focus-visible{outline-color:#9af45f}.sl-access a:focus-visible{outline-color:#116b41}
+.sl-main .sl-quick{padding:18px 0;background:#f0f6fa;border-bottom:1px solid #dce6ee}.sl-quick .container{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.sl-quick strong{color:var(--sl-navy)}.sl-link{color:var(--sl-green);font-weight:750;text-decoration:underline;text-underline-offset:3px}.sl-quick-links{display:flex;flex-wrap:wrap;gap:18px}.sl-head{max-width:760px;margin:0 auto 24px;text-align:center}.sl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.sl-card{min-width:0;border:1px solid #dce6ee;border-top:3px solid #54b885;border-radius:14px;padding:20px;background:white;box-shadow:0 5px 18px #062a5209}.sl-card p{font-size:.94rem}.sl-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--sl-green);background:#e8f5ed;font-weight:800}.sl-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sl-soft{background:linear-gradient(120deg,#f0f6fa,#f2f9f5)}.sl-steps .sl-card{border-top:1px solid #dce6ee;border-left:3px solid #54c62f}.sl-main .sl-steps h3{margin-top:10px}.sl-example{margin-top:18px;padding:18px 22px;border-radius:12px;background:#062a52;color:white;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sl-example strong{color:#9af45f}.sl-example p{color:#e3edf5;flex:1 1 300px;font-size:.94rem}.sl-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.sl-panel{border:1px solid #dce6ee;background:white;padding:24px;border-radius:15px;min-width:0}.sl-panel ul{padding-left:19px;color:var(--sl-muted);margin:12px 0 0}.sl-panel li{margin:6px 0}.sl-panel li::marker{color:var(--sl-green)}.sl-faq details{border-bottom:1px solid #dce6ee;padding:14px 0}.sl-faq details:last-child{border-bottom:0}.sl-faq summary{font-weight:750;color:var(--sl-navy);cursor:pointer}.sl-faq details p{margin-top:8px;font-size:.94rem}.sl-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(115deg,#062a52,#116b50);padding:clamp(22px,4vw,36px);border-radius:18px}.sl-cta h2{color:white;margin:0 0 8px}.sl-cta p{color:#e1edf5}.sl-cta .sl-actions{margin:0}.sifa-learning footer .footer-grid>*{min-width:0;overflow-wrap:anywhere}.sifa-learning footer .sifa-social-links{width:100%!important;max-width:100%!important;flex-wrap:wrap!important;height:auto!important}.sifa-learning footer .footer-grid p{margin:8px 0}.sifa-learning footer{padding-top:38px}.sifa-learning footer .copyright{margin-top:24px}.sifa-learning .topbar .container span:last-child{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px){.sl-hero-grid,.sl-split{grid-template-columns:1fr}.sl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.sl-grid{grid-template-columns:1fr}.sl-main .sl-card{padding:16px}.sl-actions .sl-btn{flex:1 1 100%}.sl-quick-links{gap:12px}.sl-panel{padding:18px}}@media(prefers-reduced-motion:reduce){.sl-main *{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<link rel="canonical" href="https://sifaglobalinstitute.pages.dev/learning.html">
 </head>
-<body>
+<body class="sifa-learning">
 <div class="topbar"><div class="container"><span>Empowering Financial Professionals Through Technology</span><span>sifaglobalinstitute12@gmail.com</span></div></div>
 <header><div class="container nav">
-<a class="brand" href="index.html"><img alt="SIFA Global Institute logo" src="assets/sifa-logo.png"/><span>SIFA Global Institute<small>Software Institute for Financial Accountants</small></span></a>
+<a class="brand" href="index.html"><img alt="SIFA Global Institute logo" src="assets/sifa-logo.webp"/><span>SIFA Global Institute<small>Software Institute for Financial Accountants</small></span></a>
 <button aria-label="Open menu" class="menu">☰</button>
 <nav><ul><li><a class="" href="index.html">Home</a></li>
 <li><a class="" href="about.html">About</a></li>
 <li><a class="" href="founder.html">Founder</a></li>
 <li><a class="" href="courses.html">Courses</a></li>
-<li><a class="active" href="learning.html">Learning</a></li>
+<li><a class="active" aria-current="page" href="learning.html">Learning</a></li>
 <li><a class="" href="certifications.html">Certification</a></li>
 <li><a class="" href="resources.html">Resources</a></li>
 <li><a href="ai-support.html">SIFA AI</a></li>
 <li><a href="student-payments.html">Fees &amp; Scholarships</a></li><li><a class="" href="contact.html">Contact</a></li><li><a class="nav-cta" href="student-portal.html">Student Portal</a></li></ul></nav>
 </div></header>
-<main>
-<section class="page-hero"><div class="container"><span class="eyebrow">Learning Experience</span><h1>Learn. Practice. Apply.</h1><p>SIFA's learning model is built around practical demonstrations, guided exercises, independent work, assessment and realistic projects.</p></div></section>
-<section class="sifa-gateway" aria-labelledby="sifa-gateway-title">
-  <div class="container">
-    <div class="sg-shell">
-      <div class="sg-intro">
-        <span class="sg-kicker">SIFA Global Institute · Digital Campus</span>
-        <h2 id="sifa-gateway-title">Your learning journey starts here.</h2>
-        <p>Build practical skills and continue your professional training through the SIFA Digital Classroom. Your enrolled programs bring live instruction, learning resources and practical exercises together in one place.</p>
-        <ul class="sg-features">
-          <li>Live online classes</li><li>Digital course materials</li>
-          <li>Practical assignments</li><li>Professional development</li>
-        </ul>
-      </div>
-      <div class="sg-access">
-        <h3>Already a SIFA student?</h3>
-        <p>Sign in to your Student Portal to access your enrolled programs, check your learning eligibility and continue your training.</p>
-        <a class="sg-button sg-primary" href="student-portal.html">Sign in to Student Portal <span aria-hidden="true">→</span></a>
-        <div class="sg-secure">Secure classroom access is available to eligible enrolled students after the applicable enrollment and payment requirements have been met.</div>
-      </div>
-    </div>
-    <div class="sg-new">
-      <div class="sg-new-copy">
-        <h3>New to SIFA Global Institute?</h3>
-        <p>Explore our accounting, financial technology and business software training programs and learn about upcoming admission opportunities.</p>
-      </div>
-      <div class="sg-actions">
-        <a class="sg-button" href="courses.html">Explore Training Programs</a>
-        <a class="sg-contact" href="contact.html">Contact Admissions</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section><div class="container"><div class="grid-3"><div class="card"><div class="icon">1</div><h3>Theory</h3><p>Understand the accounting or business concept behind the task.</p></div><div class="card"><div class="icon">2</div><h3>Demonstration</h3><p>Watch the instructor connect the concept to the software.</p></div><div class="card"><div class="icon">3</div><h3>Guided Practice</h3><p>Perform the task with structured support.</p></div><div class="card"><div class="icon">4</div><h3>Independent Practice</h3><p>Complete a realistic task independently.</p></div><div class="card"><div class="icon">5</div><h3>Assessment</h3><p>Show that the defined competency has been achieved.</p></div><div class="card"><div class="icon">6</div><h3>Project</h3><p>Apply multiple skills to a simulated business environment.</p></div></div></div></section>
-<section class="light"><div class="container"><div class="section-head"><span class="kicker">Delivery</span><h2>Online, practical and accessible.</h2><p class="lead">SIFA's learning programs are designed to support live online classes, recorded resources, practical files, Q&amp;A sessions, and digital learning materials.</p></div><div class="notice">Specific platforms such as Zoom, Google Meet, Microsoft Teams or other tools may change according to cost, scale and learner needs.</div></div></section>
+<main class="sl-main" id="main-content">
+<section class="sl-hero"><div class="container sl-hero-grid"><div><span class="sl-kicker">SIFA Global Institute · Digital campus</span><h1>Learn. Practice. <span>Apply.</span></h1><p>Develop practical accounting, finance and business software skills through online instruction, guided exercises and realistic professional tasks.</p><div class="sl-actions"><a class="sl-btn sl-lime" href="courses.html">Explore training programs <span aria-hidden="true">→</span></a><a class="sl-btn sl-outline" href="contact.html">Contact admissions</a></div></div><div class="sl-access"><span class="sl-kicker">Student access</span><h2>Enter your digital classroom</h2><p>Sign in to manage your enrolled programs and access learning materials published for your courses.</p><a class="sl-btn" href="student-portal.html">Sign in to Student Portal <span aria-hidden="true">→</span></a><p class="sl-small">Classroom access is available to eligible enrolled students who meet applicable enrollment and payment requirements.</p></div></div></section>
+<section class="sl-quick" aria-label="Learning quick links"><div class="container"><strong>New to SIFA? Start with these resources.</strong><div class="sl-quick-links"><a class="sl-link" href="apply.html">Admissions →</a><a class="sl-link" href="resources.html">Public resources →</a><a class="sl-link" href="student-payments.html">Fees &amp; scholarships →</a></div></div></section>
+<section><div class="container"><div class="sl-head"><span class="sl-kicker">Inside the digital classroom</span><h2>Everything you need to learn and practise</h2><p>Learning activities and published resources depend on your enrolled program.</p></div><div class="sl-grid"><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></div><h3>Live classes &amp; recordings</h3><p>Join scheduled online sessions and review recordings when provided.</p></article><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/></svg></div><h3>Digital learning materials</h3><p>Study course books, lesson notes, presentations and other assigned resources.</p></article><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/></svg></div><h3>Practice files &amp; templates</h3><p>Work with spreadsheets, sample transactions and realistic accounting exercises.</p></article><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></div><h3>Assignments &amp; projects</h3><p>Apply your knowledge through practical tasks and program-specific assessments.</p></article><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg></div><h3>Software &amp; learning links</h3><p>Find instructor-published software resources and relevant learning links.</p></article><article class="sl-card"><div class="sl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3 1-6a8 8 0 1 1 17-5z"/><path d="M8 10h8M8 14h5"/></svg></div><h3>Learning support</h3><p>Use SIFA AI for general learning questions or contact our team for guidance.</p></article></div></div></section>
+<section class="sl-soft"><div class="container"><div class="sl-head"><span class="sl-kicker">Our learning approach</span><h2>From understanding to practical competence</h2><p>Six complementary stages connect accounting concepts with real software workflows.</p></div><div class="sl-grid sl-steps"><article class="sl-card"><div class="sl-icon">01</div><h3>Theory</h3><p>Understand the accounting or business concept.</p></article><article class="sl-card"><div class="sl-icon">02</div><h3>Demonstration</h3><p>See how the concept is handled in software.</p></article><article class="sl-card"><div class="sl-icon">03</div><h3>Guided practice</h3><p>Complete realistic tasks with structured guidance.</p></article><article class="sl-card"><div class="sl-icon">04</div><h3>Independent practice</h3><p>Build confidence by completing tasks yourself.</p></article><article class="sl-card"><div class="sl-icon">05</div><h3>Assessment</h3><p>Demonstrate knowledge and skills where required.</p></article><article class="sl-card"><div class="sl-icon">06</div><h3>Applied project</h3><p>Combine skills in a simulated business scenario.</p></article></div><div class="sl-example"><strong>Example: a sales transaction</strong><p>Understand the accounting entry, record it in software, review the resulting ledger and check the financial report.</p></div></div></section>
+<section><div class="container sl-split"><div class="sl-panel"><span class="sl-kicker">Getting started</span><h2>Prepare for online learning</h2><p>Check your course requirements before you begin.</p><ul><li>A computer suitable for the required accounting software</li><li>Reliable internet access for online sessions and resources</li><li>Appropriate software access or licences as specified by your program</li><li>Your Student Portal account for enrolled course access</li></ul><div class="sl-actions"><a class="sl-btn sl-outline" href="courses.html">View courses</a></div></div><div class="sl-panel"><span class="sl-kicker">Student support</span><h2>Find the right assistance</h2><p>Get guidance on your learning journey, technical access or enrollment questions.</p><div class="sl-actions"><a class="sl-btn" href="ai-support.html">Ask SIFA AI</a><a class="sl-btn sl-outline" href="contact.html">Contact SIFA</a></div><p style="margin-top:14px;font-size:.86rem">For account, payment or classroom access issues, contact SIFA directly. Do not share passwords or payment evidence in AI chats.</p></div></div></section>
+<section class="sl-soft"><div class="container sl-split"><div><span class="sl-kicker">Learning information</span><h2>Frequently asked questions</h2><p>Find out how to access your courses and learning resources.</p></div><div class="sl-panel sl-faq"><details><summary>How do I access my classroom?</summary><p>Sign in through the Student Portal and select the learning area for your eligible enrolled program.</p></details><details><summary>Can I study before enrolling?</summary><p>Explore the <a class="sl-link" href="resources.html">public resources page</a> and course catalogue. Enrolled course materials are restricted to eligible students.</p></details><details><summary>Are recordings and practice files available?</summary><p>Availability depends on the course and materials published by the instructor.</p></details><details><summary>How do I earn a certificate?</summary><p>Complete the applicable program and assessment requirements. See <a class="sl-link" href="certifications.html">certification information</a> for details.</p></details></div></div></section>
+<section><div class="container"><div class="sl-cta"><div><h2>Take the next step in your learning journey.</h2><p>Explore a program or return to your student account.</p></div><div class="sl-actions"><a class="sl-btn sl-lime" href="courses.html">Explore courses</a><a class="sl-btn sl-outline" href="student-portal.html">Student Portal</a></div></div></div></section>
 </main>
 <footer><div class="container footer-grid">
 <div><img alt="SIFA logo" src="assets/sifa-logo.webp" style="width:100px;background:#fff;border-radius:50%;padding:4px"/><h3>SIFA Global Institute</h3><p>Practical education in accounting technology, financial systems and digital professional tools.</p></div>
