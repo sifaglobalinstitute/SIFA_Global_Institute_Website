@@ -1495,4 +1495,114 @@ html {
         overflow-y: auto;
         overscroll-behavior: contain;
     }
+}/* SIFA responsive layout V2 — replaces the previous shared navigation patch.
+   Public and student navigation: constrain the grid, not the viewport. */
+html body > header {position:sticky!important;top:0!important;overflow:visible!important;z-index:1000;}
+html body > header > .container.nav {box-sizing:border-box;min-width:0!important;max-width:1600px!important;width:calc(100% - 32px)!important;margin-inline:auto!important;}
+html body > header > .container.nav > .brand {min-width:0!important;max-width:100%;}
+html body > header > .container.nav > .brand > span {min-width:0;overflow-wrap:anywhere;white-space:normal!important;}
+html body > header > .container.nav > .brand img {flex:none;width:58px!important;height:58px!important;}
+@media(min-width:1351px){
+ html body > header > .container.nav:has(> .menu):has(> nav) {display:grid!important;grid-template-columns:minmax(0,290px) minmax(0,1fr)!important;align-items:center;gap:8px 16px!important;padding:8px 0!important;}
+ html body > header > .container.nav:has(> .menu) > .menu {display:none!important;}
+ html body > header > .container.nav:has(> .menu) > nav {display:block!important;position:static!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;}
+ html body > header > .container.nav:has(> .menu) > nav > ul {display:flex!important;position:static!important;width:100%!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important;gap:8px 12px!important;margin:0!important;padding:0!important;}
+ html body > header > .container.nav:has(> .menu) > nav > ul > li {flex:0 0 auto!important;min-width:0;max-width:100%;}
+ html body > header > .container.nav:has(> .menu) > nav > ul > li > a {display:inline-block!important;font-size:.84rem!important;white-space:normal!important;overflow-wrap:anywhere;}
+ html body > header > .container.nav:has(> .menu) > nav .nav-cta {padding:10px 14px!important;}
+ html body > header > .container.nav:has(> .menu) > .brand > span {font-size:15px!important;}
+ html body > header > .container.nav:has(> .menu) > .brand small {font-size:11px!important;}
 }
+@media(max-width:1350px){
+ html body > header > .container.nav:has(> .menu):has(> nav) {display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;position:relative!important;gap:10px!important;padding:6px 0!important;}
+ html body > header > .container.nav:has(> .menu) > .menu {display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;min-height:44px;margin:0!important;}
+ html body > header > .container.nav:has(> .menu) > nav {display:block!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;min-width:0!important;margin:0!important;}
+ html body > header > .container.nav:has(> .menu) > nav > ul:not(.open) {display:none!important;}
+ html body > header > .container.nav:has(> .menu) > nav > ul.open {display:flex!important;position:static!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;max-width:100%!important;max-height:65vh!important;max-height:65dvh!important;overflow-y:auto!important;overscroll-behavior:contain;padding:12px!important;margin:0!important;gap:4px!important;background:#fff!important;}
+ html body > header > .container.nav:has(> .menu) > nav > ul > li {flex:0 0 auto!important;min-width:0;max-width:100%;}
+ html body > header > .container.nav:has(> .menu) > nav > ul > li > a {display:block!important;white-space:normal!important;overflow-wrap:anywhere;width:100%!important;}
+}
+/* Staff / payment headers without a hamburger: keep their action buttons. */
+html body > header > .container.nav:not(:has(> .menu)) {display:flex!important;flex-wrap:wrap!important;gap:12px!important;padding:8px 0!important;}
+html body > header > .container.nav:not(:has(> .menu)) > .brand {flex:0 1 auto!important;}
+html body > header > .container.nav > .sifa-nav-actions {display:flex!important;flex:1 1 360px!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:8px!important;}
+/* Student workspace, applications, classroom and staff action rows. */
+main :is(.portal-shell,.portal-grid,.portal-dashboard,.dashboard-grid,.dashboard-actions,.dashboard-action,.portal-card,.account-card,.application-card,.sifa-detail-panel,.sifa-student-toolbar,.sifa-student-toolbar>div,.sifa-action-row,.sifa-app-actions,.learning-grid,.cm,.cm-card,.cm-form,.cm-item,.cm-actions,.admin-card,.admin-row,.pay-card,.pay-actions,.staff-toolbar,.cm-staff-toolbar,.cm-profile) {min-width:0!important;max-width:100%;}
+main :is(.sifa-student-toolbar,.sifa-student-toolbar>div,.sifa-action-row,.sifa-app-actions,.cm-actions,.admin-row,.pay-actions,.portal-actions,.application-actions,.dashboard-footer-actions) {flex-wrap:wrap!important;}
+main :is(.sifa-student-toolbar,.sifa-action-row,.sifa-app-actions,.cm-actions,.admin-row,.pay-actions,.dashboard-action,.portal-actions) :is(a,button) {max-width:100%;white-space:normal!important;overflow-wrap:anywhere;}
+main :is(.portal-form,.cm-form,.form-grid) :is(label,input,select,textarea) {min-width:0;max-width:100%;}
+main :is(.account-item,.application-item,.cm-item,.admin-card,.pay-card) {overflow-wrap:anywhere;}
+footer .sifa-social-links,.site-footer .sifa-social-links {flex-wrap:wrap!important;width:100%!important;height:auto!important;}
+@media(max-width:650px){
+ html body > header > .container.nav {width:calc(100% - 24px)!important;}
+ html body > header > .container.nav > .brand img {width:46px!important;height:46px!important;}
+ html body > header > .container.nav > .brand > span {font-size:14px!important;}
+ html body > header > .container.nav > .brand small {font-size:10px!important;}
+ html body > header > .container.nav > .sifa-nav-actions {flex-basis:100%!important;justify-content:flex-start!important;}
+ html body > header > .container.nav > .sifa-nav-actions > :is(a,button) {max-width:100%;white-space:normal!important;overflow-wrap:anywhere;}
+ main :is(.portal-grid,.dashboard-grid,.dashboard-actions,.account-grid,.application-grid,.cm-form) {grid-template-columns:minmax(0,1fr)!important;}
+ .topbar .container,.top-bar .container {flex-wrap:wrap!important;gap:4px!important;justify-content:center!important;text-align:center;}
+ .topbar .container span:last-child,.top-bar .container a {white-space:normal!important;overflow-wrap:anywhere;}
+}
+/* Footer columns can shrink; social links wrap without clipping. */
+html body footer .footer-grid > * {min-width:0;overflow-wrap:anywhere;}
+html body footer .sifa-social-links {max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;width:100%!important;height:auto!important;gap:8px!important;}
+/* SIFA — Consistent top information bar */
+
+html body > .topbar {
+    padding: 9px 0 !important;
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    background: #071a33 !important;
+}
+
+html body > .topbar > .container {
+    padding: 8px 0 !important;
+    align-items: center !important;
+}
+
+@media (max-width: 700px) {
+    html body > .topbar > .container {
+        flex-direction: column !important;
+        gap: 4px !important;
+        text-align: center !important;
+    }
+}
+
+/* SIFA unified footer v1 */
+html body footer.sifa-unified-footer {
+  display:block !important; position:relative !important; width:100% !important;
+  margin:0 !important; padding:36px 0 20px !important; background:#071d33 !important;
+  color:#cbd8e5 !important; border:0 !important; border-top:3px solid #54c62f !important;
+  font:400 15px/1.65 Inter,Segoe UI,Arial,sans-serif !important; text-align:left !important;
+}
+html body footer.sifa-unified-footer .sifa-footer-columns,
+html body footer.sifa-unified-footer .sifa-footer-end {
+  width:min(1180px,92%) !important; margin:0 auto !important; box-sizing:border-box;
+}
+html body footer.sifa-unified-footer .sifa-footer-columns {
+  display:grid !important; grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,1fr) minmax(0,1.25fr) !important;
+  gap:28px !important; align-items:start !important;
+}
+html body footer.sifa-unified-footer .sifa-footer-columns > div {min-width:0; overflow-wrap:anywhere;}
+html body footer.sifa-unified-footer h3 {font-size:18px !important; line-height:1.3 !important; color:#fff !important; margin:0 0 14px !important; font-weight:800 !important;}
+html body footer.sifa-unified-footer p {font-size:15px !important; line-height:1.65 !important; color:#cbd8e5 !important; margin:0 0 10px !important;}
+html body footer.sifa-unified-footer a {display:block !important; color:#cbd8e5 !important; margin:0 0 8px !important; font-size:15px !important; line-height:1.65 !important; text-decoration:none !important; overflow-wrap:anywhere;}
+html body footer.sifa-unified-footer p a {display:inline !important; margin:0 !important;}
+html body footer.sifa-unified-footer a:hover {color:#9af45f !important; text-decoration:underline !important;}
+html body footer.sifa-unified-footer .sifa-footer-mark {display:block !important; width:100px !important; height:100px !important; object-fit:contain !important; margin:0 0 12px !important;}
+html body footer.sifa-unified-footer .sifa-footer-motto {color:#9af45f !important; font-weight:700 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social {display:flex !important; flex-wrap:wrap !important; gap:4px !important; width:100% !important; height:auto !important; margin:10px 0 0 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a {display:inline-flex !important; align-items:center; justify-content:center; flex:0 0 36px; width:36px !important; height:40px !important; padding:0 !important; margin:0 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social svg {display:block; width:20px !important; height:20px !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(1) {color:#E4405F !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(2) {color:#1877F2 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(3) {color:#0A66C2 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(4) {color:#FF0000 !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(5) {color:#00F2EA !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(6) {color:#FFFFFF !important;}
+html body footer.sifa-unified-footer .sifa-unified-social a:nth-child(7) {color:#25D366 !important;}
+html body footer.sifa-unified-footer .sifa-footer-end {display:flex !important; flex-wrap:wrap !important; justify-content:space-between !important; gap:8px 20px !important; padding:18px 0 0 !important; margin-top:28px !important; border-top:1px solid #ffffff20 !important; font-size:13px !important; overflow-wrap:anywhere;}
+@media(max-width:1000px){html body footer.sifa-unified-footer .sifa-footer-columns {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
+@media(max-width:560px){html body footer.sifa-unified-footer .sifa-footer-columns {grid-template-columns:minmax(0,1fr) !important; gap:24px !important;} html body footer.sifa-unified-footer .sifa-footer-end {padding-bottom:55px !important;}}
+/* End SIFA unified footer v1 */

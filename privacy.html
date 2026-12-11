@@ -5,16 +5,51 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Privacy Policy | SIFA Global Institute</title>
-<meta content="Learn how SIFA Global Institute handles personal information, applications, uploaded documents and communications with learners and applicants." name="description"/>
+<meta content="Learn how SIFA Global Institute handles accounts, applications, payments, learning records, AI requests and privacy rights." name="description"/>
 <link href="styles.css" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="assets/sifa-logo.png">
+<style id="sifa-privacy-page-style">
+.pv-main{background:#f4f8fb;color:#102033;line-height:1.7}
+.pv-main *{min-width:0;overflow-wrap:anywhere}
+.pv-main .pv-hero{padding:52px 0;background:linear-gradient(115deg,#071a33,#0b4f8a 70%,#116b41);color:white;border-bottom:4px solid #54c62f}
+.pv-main .pv-hero h1{color:#fff;font-size:clamp(32px,5vw,54px);line-height:1.12;margin:12px 0 15px;letter-spacing:-.035em}
+.pv-main .pv-hero p{max-width:800px;margin:0;color:#e0edf6;font-size:16px}
+.pv-main .pv-kicker{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#aaf478}
+.pv-main .pv-date{display:block;margin-top:16px;font-size:13px;color:#dcecf5}
+.pv-main .pv-layout{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:30px;align-items:start;padding:36px 0 48px}
+.pv-main .pv-toc{background:white;border:1px solid #dce6ee;border-radius:16px;padding:18px;position:sticky;top:100px;max-height:calc(100vh - 120px);overflow:auto}
+.pv-main .pv-toc h2{font-size:19px;line-height:1.3;margin:0 0 12px;letter-spacing:normal}
+.pv-main .pv-toc a{display:block;font-size:13px;line-height:1.45;padding:8px 5px;color:#26485f;border-bottom:1px solid #edf1f5}
+.pv-main .pv-toc a:hover,.pv-main a:focus-visible{color:#116b41;outline:2px solid #16834c;outline-offset:2px}
+.pv-main .pv-content{display:grid;gap:16px}
+.pv-main .pv-card{background:#fff;border:1px solid #dce6ee;border-radius:16px;padding:clamp(18px,3vw,30px);scroll-margin-top:100px;box-shadow:0 5px 18px #062a5208}
+.pv-main .pv-card h2{font-size:clamp(21px,3vw,28px);line-height:1.25;letter-spacing:-.02em;margin:0 0 14px;color:#062a52}
+.pv-main .pv-card h2 span{color:#16834c;font-size:.73em;margin-right:9px}
+.pv-main .pv-card p{margin:0 0 13px;color:#40566a;font-size:15px}
+.pv-main .pv-card p:last-child{margin-bottom:0}
+.pv-main .pv-card a{color:#116b41;text-decoration:underline;text-underline-offset:3px}
+.pv-main .pv-data{margin:14px 0;display:grid;gap:0}
+.pv-main .pv-data dt{font-weight:800;color:#062a52;padding:12px 0 2px;border-top:1px solid #e5edf2}
+.pv-main .pv-data dd{margin:0 0 12px;color:#40566a;font-size:15px}
+.pv-main .pv-warning{background:#edf8f1;border-left:4px solid #16834c;border-radius:8px;padding:15px;margin-bottom:16px;color:#145a38}
+.pv-main .pv-warning p{margin:5px 0 0}
+.pv-main .pv-contact{display:grid;gap:8px;background:#f1f8f5;border:1px solid #d5e9de;border-radius:12px;padding:18px;margin:16px 0;color:#062a52}
+.pv-main .pv-contact .pv-button{justify-self:start;background:#116b41;color:white;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:700;margin-top:5px}
+@media(max-width:850px){.pv-main .pv-layout{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 0 32px}.pv-main .pv-toc{position:static;max-height:none}.pv-main .pv-hero{padding:34px 0}.pv-main .pv-card{scroll-margin-top:30px}}
+@media(max-width:450px){.pv-main .pv-toc a{padding:10px 5px}.pv-main .pv-card{padding:17px}.pv-main .pv-hero p{font-size:15px}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="container"><span>Empowering Financial Professionals Through Technology</span><span>sifaglobalinstitute12@gmail.com</span></div></div>
-<header><div class="container nav">
-<a class="brand" href="index.html"><img alt="SIFA Global Institute logo" src="assets/sifa-logo.png"/><span>SIFA Global Institute<small>Software Institute for Financial Accountants</small></span></a>
-<button aria-label="Open menu" class="menu">☰</button>
-<nav><ul>
+<header>
+<div class="container nav">
+<a class="brand" href="index.html">
+<img alt="SIFA Global Institute logo" height="256" src="assets/sifa-logo.webp" width="260"/>
+<span>SIFA Global Institute<small>Software Institute for Financial Accountants</small></span>
+</a>
+<button aria-label="Open menu" class="menu" type="button">☰</button>
+<nav>
+<ul>
 <li><a href="index.html">Home</a></li>
 <li><a href="about.html">About</a></li>
 <li><a href="founder.html">Founder</a></li>
@@ -22,134 +57,62 @@
 <li><a href="learning.html">Learning</a></li>
 <li><a href="certifications.html">Certification</a></li>
 <li><a href="resources.html">Resources</a></li>
+<li><a class="ai-nav-link" href="ai-support.html">SIFA AI</a></li>
 <li><a href="student-payments.html">Fees &amp; Scholarships</a></li><li><a href="contact.html">Contact</a></li>
 <li><a class="nav-cta" href="student-portal.html">Student Portal</a></li>
-</ul></nav>
-</div></header>
-<main>
-<section class="page-hero">
-<div class="container">
-<span class="eyebrow">Privacy &amp; Data Protection</span>
-<h1>Protecting the information you share with SIFA.</h1>
-<p>This page explains, in clear terms, how SIFA Global Institute may collect, use, protect and communicate about personal information provided through this website and its learning and application processes.</p>
+</ul>
+</nav>
 </div>
-</section>
-<section>
-<div class="container">
-<div class="section-head">
-<span class="kicker">Our Commitment</span>
-<h2>We treat personal information responsibly.</h2>
-<p class="lead">SIFA Global Institute aims to collect only information that is reasonably needed to provide education, process applications, communicate with learners and applicants, and operate its services.</p>
-</div>
-<div class="grid-3">
-<div class="card"><h3>Purpose</h3><p>Information may be used to process applications, assess training needs, provide learner support, manage enrolment, communicate important updates and deliver relevant SIFA services.</p></div>
-<div class="card"><h3>Limited Use</h3><p>SIFA does not intend to sell personal information to third parties. Information should only be used for legitimate SIFA activities, administration, communication and service delivery.</p></div>
-<div class="card"><h3>Responsible Handling</h3><p>SIFA aims to use reasonable administrative and technical measures to protect personal information against unauthorized access, misuse, loss or disclosure.</p></div>
-</div>
-</div>
-</section>
-<section class="light">
-<div class="container">
-<div class="section-head">
-<span class="kicker">Information We May Collect</span>
-<h2>What you may provide to SIFA</h2>
-</div>
-<div class="grid-3">
-<div class="card"><h3>Contact Information</h3><p>For example, your name, email address, telephone number, country and other contact details you voluntarily provide.</p></div>
-<div class="card"><h3>Education &amp; Application Information</h3><p>Information such as educational background, selected program, professional interests, experience and other details submitted through an application.</p></div>
-<div class="card"><h3>Supporting Documents</h3><p>Where an application requires documents, files such as identification or education records may be submitted for application and enrolment purposes.</p></div>
-</div>
-</div>
-</section>
-<section>
-<div class="container">
-<div class="section-head">
-<span class="kicker">Applications &amp; Documents</span>
-<h2>Information submitted through the application process</h2>
-<p class="lead">Applicants should provide accurate information and should only upload documents that they are authorized to submit.</p>
-</div>
-<div class="notice">
-<strong>Important:</strong> SIFA's application process may involve personal information and supporting documents. Such information should be accessed only by people who need it for legitimate application, administration, learner-support or related SIFA purposes. Specific third-party processing arrangements, including any application-form service used by SIFA, will be communicated or reflected in the relevant application process when applicable.
-</div>
-</div>
-</section>
-<section class="light">
-<div class="container">
-<div class="section-head">
-<span class="kicker">Communication</span>
-<h2>How SIFA may contact you</h2>
-<p class="lead">SIFA may use the contact information you provide to respond to enquiries, communicate about an application, provide important course information, or send service-related updates.</p>
-</div>
-<div class="grid-3">
-<div class="card"><h3>Application Updates</h3><p>Applicants may receive messages concerning their application, documents, eligibility, next steps or enrolment.</p></div>
-<div class="card"><h3>Learning Information</h3><p>Learners may receive information related to schedules, classes, learning activities, assessments or certificates.</p></div>
-<div class="card"><h3>Important Notices</h3><p>SIFA may contact users when communication is necessary for the operation or administration of a service they requested.</p></div>
-</div>
-</div>
-</section>
-<section>
-<div class="container">
-<div class="section-head">
-<span class="kicker">Third-Party Services</span>
-<h2>External platforms and service providers</h2>
-<p class="lead">SIFA may use external platforms to support website hosting, forms, communications, online learning or other services. When such services process personal information, their own terms and privacy practices may also apply.</p>
-</div>
-<div class="notice">
-<strong>Application forms:</strong> If SIFA uses a third-party form or application service such as Formspree, information submitted through that service may be processed by the service provider according to its applicable terms and privacy practices. SIFA will only connect such services when they are appropriate for the intended application workflow.
-</div>
-</div>
-</section>
-<section class="light">
-<div class="container">
-<div class="section-head">
-<span class="kicker">Your Responsibility</span>
-<h2>Please protect your own information too.</h2>
-<p class="lead">Do not send passwords, banking PINs, authentication codes or other highly sensitive information through ordinary website forms or email unless SIFA specifically provides a secure process for doing so.</p>
-</div>
-</div>
-</section>
-<section>
-<div class="container">
-<div class="section-head">
-<span class="kicker">Questions or Requests</span>
-<h2>Contact SIFA about your information</h2>
-<p class="lead">If you have a question about information you have submitted to SIFA, or you want to ask about how your information is handled, contact SIFA directly.</p>
-</div>
-<div class="notice">
-<strong>Email:</strong> <a href="https://mail.google.com/mail/?view=cm&fs=1&to=sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a><br/>
-<strong>Türkiye:</strong> <a href="tel:+905372746944">+90 537 274 6944</a><br/>
-<strong>Rwanda:</strong> <a href="tel:+250782817643">+250 782 817 643</a>
-</div>
-</div>
-</section>
-<section class="light">
-<div class="container">
-<div class="section-head">
-<span class="kicker">Important Notice</span>
-<h2>Keeping this policy current</h2>
-<p class="lead">As SIFA develops its website, application systems, learning platforms and administrative processes, this privacy information may be updated to reflect actual services and practices. SIFA should not describe a privacy, security or compliance feature as active until that feature has actually been implemented.</p>
-</div>
-</div>
-</section>
-</main>
-<footer><div class="container footer-grid">
-<div><img alt="SIFA logo" src="assets/sifa-logo.webp" style="width:100px;background:#fff;border-radius:50%;padding:4px"/><h3>SIFA Global Institute</h3><p>Practical education in accounting technology, financial systems and digital professional tools.</p></div>
-<div><h3>Explore</h3><p><a href="about.html">About SIFA</a></p><p><a href="founder.html">Founder</a></p><p><a href="courses.html">Courses</a></p><p><a href="learning.html">Learning</a></p></div>
-<div><h3>Credentials</h3><p><a href="certifications.html">SIFA Certifications</a></p><p><a href="verify.html">Verify a Certificate</a></p><p><a href="scholarships.html">Scholarships &amp; Fee Waivers</a></p><p><a href="privacy.html">Privacy &amp; Data Protection</a></p></div>
-<div><h3>Contact</h3><p><a href="https://mail.google.com/mail/?view=cm&fs=1&to=sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a></p><p>Türkiye: <a href="tel:+905372746944">+90 537 274 6944</a></p><p>Rwanda: <a href="tel:+250782817643">+250 782 817 643</a></p><p><a href="contact.html">Contact SIFA</a></p>
-<div aria-label="SIFA Global Institute social media" class="sifa-social-links" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;width:max-content!important;height:40px!important;margin:16px 0 0!important;padding:0!important;line-height:1!important;">
-<a aria-label="Instagram" href="https://instagram.com/sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#E4405F!important;text-decoration:none!important;" target="_blank" title="Instagram"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="none" height="18" rx="5" stroke="currentColor" stroke-width="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="2"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1.2"></circle></svg></a>
-<a aria-label="Facebook" href="https://facebook.com/SIFAGlobalInstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#1877F2!important;text-decoration:none!important;" target="_blank" title="Facebook"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1z" fill="currentColor"></path></svg></a>
-<a aria-label="LinkedIn" href="https://linkedin.com/in/sifa-global-institute-24a360288" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#0A66C2!important;text-decoration:none!important;" target="_blank" title="LinkedIn"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="currentColor" height="11" width="4" x="4" y="9"></rect><circle cx="6" cy="5.5" fill="currentColor" r="2"></circle><path d="M11 9h4v1.5c1-1.2 2.2-2 4.2-2 3.3 0 4.8 2.1 4.8 6v5.5h-4v-5c0-1.8-.6-3-2.1-3-1.5 0-2.1 1.1-2.1 3v5h-4V9z" fill="currentColor"></path></svg></a>
-<a aria-label="YouTube" href="https://youtube.com/@sifaglobalinstitute" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FF0000!important;text-decoration:none!important;" target="_blank" title="YouTube"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><rect fill="currentColor" height="12" rx="4" width="19" x="2.5" y="6"></rect><path d="M10 9l5 3-5 3V9z" fill="#041d39"></path></svg></a>
-<a aria-label="TikTok" href="https://vm.tiktok.com/ZS9Dqdpa9k61u-7HzPe/" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#00F2EA!important;text-decoration:none!important;" target="_blank" title="TikTok"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M14 4h3c.3 1.8 1.3 3.1 3 3.7v3.1c-1.1-.1-2.1-.4-3-1v5.5c0 3.5-2.5 5.7-5.6 5.7-3 0-5.4-2.2-5.4-5.2 0-3.2 2.7-5.4 6-5.1v3.2c-1.4-.3-2.7.5-2.7 1.9 0 1.1.9 2 2 2 1.3 0 2.7-.8 2.7-2.8V4z" fill="currentColor"></path></svg></a>
-<a aria-label="X" href="https://x.com/sifaglobal12" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#FFFFFF!important;text-decoration:none!important;" target="_blank" title="X"><svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M5 4h4.5l3.3 4.5L16.6 4H19l-5.1 5.8L20 20h-4.5l-3.8-5.1L7.2 20H4.8l5.5-6.3L5 4zm3.8 1.8H7.2l8.9 12.4h1.6L8.8 5.8z" fill="currentColor"></path></svg></a>
-<a aria-label="WhatsApp — Rwanda contact" href="https://wa.me/250782817643" rel="noopener noreferrer" style="display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-sizing:border-box!important;line-height:1!important;color:#25D366!important;text-decoration:none!important;" target="_blank" title="WhatsApp — Rwanda contact">
-<svg aria-hidden="true" style="display:block!important;width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important;min-height:21px!important;max-height:21px!important;flex:0 0 21px!important;margin:0!important;" viewbox="0 0 24 24"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.15 1.6 5.96L.12 24l6.32-1.66a11.87 11.87 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.47-8.42ZM12.1 21.75a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.52.07-.8.37-.28.3-1.05 1.02-1.05 2.49s1.08 2.89 1.23 3.09c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" fill="currentColor"></path></svg>
+</header>
+<main id="main-content" class="pv-main">
+<section class="pv-hero"><div class="container"><span class="pv-kicker">SIFA · Privacy &amp; Data Protection</span><h1>Privacy Policy</h1><p>Understand how your personal information is collected, used, shared and protected when you visit SIFA, apply for training or use our Digital Campus.</p><span class="pv-date">Last revised: 12 December 2026</span></div></section>
+<div class="container pv-layout"><aside class="pv-toc" aria-label="Policy contents"><h2>On this page</h2><a href="#who">01. Who we are</a><a href="#data">02. Information we collect</a><a href="#purposes">03. How and why information is used</a><a href="#sharing">04. Service providers and recipients</a><a href="#ai">05. SIFA AI and your privacy</a><a href="#security">06. Security and private records</a><a href="#certificates">07. Public certificate verification</a><a href="#storage">08. Browser storage and technical records</a><a href="#retention">09. Retention and account closure</a><a href="#transfers">10. International processing</a><a href="#rights">11. Your privacy rights</a><a href="#children">12. Young learners and third-party information</a><a href="#contact">13. Privacy requests and updates</a></aside><div class="pv-content">
+<section class="pv-card" id="who"><h2><span>01</span>Who we are</h2><p>SIFA Global Institute (Software Institute for Financial Accountants) is an online accounting and business software training initiative based in Malatya, Türkiye, with connections to Rwanda and East Africa. SIFA is responsible for determining how information is used for its educational and administrative activities.</p><p>This notice covers visitors, applicants, students, certificate holders and people who contact SIFA through its website or official channels.</p></section>
+<section class="pv-card" id="data"><h2><span>02</span>Information we collect</h2><dl class="pv-data"><dt>Account and contact information</dt><dd>Name, email address, password used for authentication, telephone number, country, profile details and account identifiers. Passwords are handled through Supabase Auth.</dd><dt>Applications and admission</dt><dd>Location, nationality, language, education, occupation, experience, course and schedule preferences, learning goals and declarations. Applications require identification, education or qualification evidence and a passport-style photograph; optional evidence may include transcripts, CVs, certificates and work documents.</dd><dt>Scholarships and payments</dt><dd>Financial support requests and circumstances you describe, enrollment references, invoices, amounts, currency, payment evidence, verification status and related staff decisions. Receipts may contain financial or third-party information.</dd><dt>Learning and certificates</dt><dd>Enrollment dates, course access, payment eligibility, learning administration and certificate registry details. An application photograph may be displayed in your authenticated account.</dd><dt>Technical and communication data</dt><dd>Messages to support, session information, network and device information, request logs and security-related records. The application service uses hashed email and IP information for abuse prevention.</dd></dl><p>We obtain information from your submissions, account activity, communications, staff administration and technical requests. Required fields and documents are identified during the relevant workflow; without them we may be unable to process the requested service.</p></section>
+<section class="pv-card" id="purposes"><h2><span>03</span>How and why information is used</h2><p>We use information to create and secure accounts, assess applications, administer enrollment and financial assistance, issue and verify invoices and certificates, control classroom access, provide support and deliver requested education. We also use technical records to protect the service and investigate faults or misuse.</p><p>Depending on the activity and applicable law, the relevant legal grounds may include steps requested before entering a training agreement, performance of an agreement, legal obligations, legitimate interests in operating and securing services where permitted, or valid consent where required. Sensitive information requires an additional lawful condition where applicable. Application declarations do not constitute blanket permission for unrelated uses.</p><p>We do not sell personal information. Admissions, scholarship and payment verification are staff-administered workflows; SIFA AI does not make these decisions. Classroom eligibility is checked against recorded enrollment, authorization and payment or approved exceptions.</p></section>
+<section class="pv-card" id="sharing"><h2><span>04</span>Service providers and recipients</h2><p>Information may be accessed by authorized SIFA staff according to their responsibilities, including admissions, finance and instruction. We use external services to operate the website and deliver requested features:</p><dl class="pv-data"><dt>Cloudflare and Supabase</dt><dd>Website hosting, network delivery, authentication, database, private file storage and server-side functions. Technical requests and service records may be processed by these providers.</dd><dt>Email and communications</dt><dd>Account verification, password recovery and service messages are delivered through authentication and email infrastructure. Gmail and WhatsApp are available contact channels; their providers process communications when you use them.</dd><dt>Google Meet, YouTube and other learning links</dt><dd>Online class and video services receive information when you join a meeting, play a video or open an external resource. The homepage loads its embedded video when requested; external services may apply their own settings and privacy terms.</dd><dt>AI providers and software delivery</dt><dd>Cloudflare Workers AI and Google Gemini process AI requests as explained below. The website also loads the Supabase browser library through jsDelivr.</dd></dl><p>We may disclose information when required by law or to protect legal rights and safety, subject to applicable rules. External websites have their own privacy practices.</p></section>
+<section class="pv-card" id="ai"><h2><span>05</span>SIFA AI and your privacy</h2><div class="pv-warning"><strong>Keep AI conversations free of confidential information.</strong><p>Do not enter passwords, verification codes, passport details, financial receipts, private classroom links, student records or other people's personal information.</p></div><p>SIFA AI provides general educational and institutional guidance. Your question and selected recent conversation history may be sent through SIFA's server-side function to Cloudflare Workers AI, with Google Gemini used as a fallback when necessary. Some simple questions may be answered locally by the function. The AI function is not designed to access your private student records or make transactions.</p><p>External providers may retain or process requests and responses under their service terms, including for safety and service improvement. Google’s unpaid Gemini service terms may permit submitted content and generated responses to be used for product improvement, subject to the applicable terms and region. Do not assume AI conversations are confidential or that starting a new chat erases provider records.</p><p>AI responses may be inaccurate. Use the authenticated portal and official support for personal or financial matters. AI use is optional. Read the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p></section>
+<section class="pv-card" id="security"><h2><span>06</span>Security and private records</h2><p>Website code uses authenticated sessions, database access rules, private document storage and time-limited file links for protected resources. Staff functions check authorization, and classroom access is checked separately from admission. Payment receipt submissions are checked against the student's invoice and enrollment.</p><p>These safeguards reduce risk but do not guarantee absolute security. Keep your password private, sign out on shared devices and report suspected unauthorized access. Only upload documents that you are authorized to provide and avoid unnecessary financial or third-party information.</p></section>
+<section class="pv-card" id="certificates"><h2><span>07</span>Public certificate verification</h2><p>Anyone with a valid certificate code can request a registry lookup through <a href="verify.html">Verify a Certificate</a>. A matching result may display the certificate code, student display name, program, issue date and registry status. This is intended to help verify SIFA credentials. Share certificate codes only as needed and contact SIFA if a registry entry is incorrect.</p></section>
+<section class="pv-card" id="storage"><h2><span>08</span>Browser storage and technical records</h2><p>Authentication uses browser session storage mechanisms, including persistent browser storage where enabled, to restore signed-in sessions when you return. Hosting, authentication and security services may process IP addresses, browser information, request timestamps and operational logs. External video, meeting and social platforms may use cookies or similar technologies according to their own policies.</p><p>You can manage browser storage and cookies in your browser settings. Clearing session storage may require signing in again. This notice does not promise that all external tracking is blocked.</p></section>
+<section class="pv-card" id="retention"><h2><span>09</span>Retention and account closure</h2><p>Retention depends on the purpose of a record, ongoing educational or administrative needs, applicable legal obligations, disputes and security requirements. Account information, admission evidence, financial records, learning records, certificates, backups and service logs may have different retention requirements. Contact SIFA for information about the retention of your particular records.</p><p>You can update certain profile information in Account Settings and request permanent account closure there. Submitted applications cannot be edited directly; eligible applications may be withdrawn under the portal rules. Contact SIFA to correct submitted information or request deletion of supporting documents.</p><p>Account closure or application withdrawal does not guarantee immediate removal of every related document, financial record, certificate entry, backup or provider-held record. Some records may need to be retained where permitted or required by law. Contact SIFA to understand what can be deleted in your circumstances.</p></section>
+<section class="pv-card" id="transfers"><h2><span>10</span>International processing</h2><p>SIFA operates across borders, and service providers or authorized staff may process information in countries other than the country where you live. Applicable transfer requirements depend on the data, recipients, processing locations and relevant law. International transfers must meet the applicable legal conditions and safeguards.</p><p>For details about processing locations, recipients or transfer safeguards relevant to your information, contact SIFA. This notice does not represent that every country-specific registration or transfer approval has been obtained.</p></section>
+<section class="pv-card" id="rights"><h2><span>11</span>Your privacy rights</h2><p>Depending on the applicable law, you may have the right to know whether and how your information is processed, access or obtain a copy, correct inaccurate information, request erasure or restriction, object to certain processing, withdraw consent where it is the basis for processing, request portability where applicable, and challenge certain automated decisions or seek compensation where provided by law.</p><p>To exercise a right, contact SIFA using the details below. Explain your request and identify the relevant account or application without including passwords or unnecessary identity documents. We may need to verify your identity before disclosing or changing records. Requests are subject to applicable legal requirements and exceptions.</p><p>You may also contact the relevant supervisory authority, including Türkiye's <a href="https://www.kvkk.gov.tr/">Personal Data Protection Authority (KVKK)</a> or Rwanda's <a href="https://dpo.gov.rw/">Data Protection &amp; Privacy Office</a>, where applicable. Other local privacy laws, including the EU GDPR where its scope applies, may provide additional rights.</p></section>
+<section class="pv-card" id="children"><h2><span>12</span>Young learners and third-party information</h2><p>If you are under the age at which you can independently agree to the relevant service or processing in your jurisdiction, contact SIFA with a parent or legal guardian before submitting an application or identity documents. Do not submit another person's information without appropriate authorization. Contact SIFA if you believe a child's information has been submitted inappropriately.</p></section>
+<section class="pv-card" id="contact"><h2><span>13</span>Privacy requests and updates</h2><p>For questions about your information, corrections, deletion requests or suspected privacy incidents, contact SIFA Global Institute through its official channels.</p><div class="pv-contact"><strong>Privacy and data protection inquiries</strong><a href="mailto:sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a><span>Malatya, Türkiye</span><a href="tel:+905372746944">Türkiye: +90 537 274 6944</a><a href="tel:+250782817643">Founder · Rwanda: +250 782 817 643</a><a href="tel:+250796965639">Country Coordinator · Rwanda: +250 796 965 639</a><a class="pv-button" href="contact.html">Contact SIFA</a></div><p>We may update this notice when our services or legal requirements change. Check the revision date at the top of this page. Where required, additional notices or consent requests will be provided for specific processing activities.</p></section></div></div></main>
+<footer class="sifa-unified-footer" aria-label="SIFA Global Institute footer">
+  <div class="sifa-footer-columns">
+    <div><img class="sifa-footer-mark" src="assets/sifa-logo.webp" alt="SIFA Global Institute" width="100" height="100"><h3>SIFA Global Institute</h3><p>Empowering Financial Professionals Through Technology.</p><p class="sifa-footer-motto">Learn. Practice. Grow.</p></div>
+    <div><h3>Explore</h3><a href="about.html">About SIFA</a><a href="founder.html">Founder</a><a href="courses.html">Courses</a><a href="learning.html">Learning</a><a href="resources.html">Resources</a><a href="ai-support.html">SIFA AI</a></div>
+    <div><h3>Credentials</h3><a href="certifications.html">SIFA Certifications</a><a href="verify.html">Verify a Certificate</a><a href="scholarships.html">Scholarships &amp; Fee Waivers</a><a href="privacy.html">Privacy Policy</a></div>
+    <div><h3>Contact</h3><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a><p>Türkiye:<br><a href="tel:+905372746944">+90 537 274 6944</a></p><p>Founder · Rwanda:<br><a href="tel:+250782817643">+250 782 817 643</a></p><p>Country Coordinator · Rwanda:<br><a href="tel:+250796965639">+250 796 965 639</a></p><a href="mailto:sifaglobalinstitute12@gmail.com">Send an email</a><a href="https://wa.me/250796965639" target="_blank" rel="noopener noreferrer">Coordinator WhatsApp</a><a href="contact.html">Contact SIFA</a>
+<div aria-label="SIFA Global Institute social media" class="sifa-unified-social">
+<a aria-label="Instagram" href="https://instagram.com/sifaglobalinstitute" rel="noopener noreferrer" target="_blank" title="Instagram">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="18" rx="5" stroke="currentColor" stroke-width="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="2"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1.2"></circle></svg>
+</a>
+<a aria-label="Facebook" href="https://facebook.com/SIFAGlobalInstitute" rel="noopener noreferrer" target="_blank" title="Facebook">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="LinkedIn" href="https://linkedin.com/in/sifa-global-institute-24a360288" rel="noopener noreferrer" target="_blank" title="LinkedIn">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="currentColor" height="11" width="4" x="4" y="9"></rect><circle cx="6" cy="5.5" fill="currentColor" r="2"></circle><path d="M11 9h4v1.5c1-1.2 2.2-2 4.2-2 3.3 0 4.8 2.1 4.8 6v5.5h-4v-5c0-1.8-.6-3-2.1-3-1.5 0-2.1 1.1-2.1 3v5h-4V9z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="YouTube" href="https://youtube.com/@sifaglobalinstitute" rel="noopener noreferrer" target="_blank" title="YouTube">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="currentColor" height="12" rx="4" width="19" x="2.5" y="6"></rect><path d="M10 9l5 3-5 3V9z" fill="#041d39"></path></svg>
+</a>
+<a aria-label="TikTok" href="https://vm.tiktok.com/ZS9Dqdpa9k61u-7HzPe/" rel="noopener noreferrer" target="_blank" title="TikTok">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h3c.3 1.8 1.3 3.1 3 3.7v3.1c-1.1-.1-2.1-.4-3-1v5.5c0 3.5-2.5 5.7-5.6 5.7-3 0-5.4-2.2-5.4-5.2 0-3.2 2.7-5.4 6-5.1v3.2c-1.4-.3-2.7.5-2.7 1.9 0 1.1.9 2 2 2 1.3 0 2.7-.8 2.7-2.8V4z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="X" href="https://x.com/sifaglobal12" rel="noopener noreferrer" target="_blank" title="X">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h4.5l3.3 4.5L16.6 4H19l-5.1 5.8L20 20h-4.5l-3.8-5.1L7.2 20H4.8l5.5-6.3L5 4zm3.8 1.8H7.2l8.9 12.4h1.6L8.8 5.8z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="WhatsApp — Rwanda contact" href="https://wa.me/250782817643" rel="noopener noreferrer" target="_blank" title="WhatsApp — Rwanda contact">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.15 1.6 5.96L.12 24l6.32-1.66a11.87 11.87 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.47-8.42ZM12.1 21.75a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.52.07-.8.37-.28.3-1.05 1.02-1.05 2.49s1.08 2.89 1.23 3.09c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" fill="currentColor"></path></svg>
 </a>
 </div>
-</div>
-</div><div class="container copyright">© <span data-year=""></span> SIFA Global Institute. All rights reserved.</div></footer>
+    </div>
+  </div>
+  <div class="sifa-footer-end"><span>© <span data-year>2026</span> SIFA Global Institute. All rights reserved.</span><span>Software Institute for Financial Accountants</span></div>
+</footer>
 <script src="script.js"></script>
 </body>
 </html>
