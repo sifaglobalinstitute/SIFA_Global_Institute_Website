@@ -35,13 +35,14 @@
 
 
   // Display payment information and error messages.
-  function msg(text, type = '') {
+  function msg(text, type = '', busy = false) {
     const el = $('payMessage');
     if (!el) return;
 
     el.hidden = false;
     el.textContent = text;
     el.className = 'pay-message' + (type ? ' ' + type : '');
+    window.SIFASetBusy?.(el, busy);
   }
 
   // Convert database invoice statuses into readable labels.
@@ -299,7 +300,7 @@
     if (invoiceCard) invoiceCard.hidden = true;
     if (receiptCard) receiptCard.hidden = true;
 
-    msg('Checking your student account and loading invoices...');
+    msg('Checking your student account and loading payment records...', '', true);
 
     // Check Supabase configuration.
     if (!window.supabase || !cfg.url || !cfg.anonKey) {

@@ -1606,3 +1606,65 @@ html body footer.sifa-unified-footer .sifa-footer-end {display:flex !important; 
 @media(max-width:1000px){html body footer.sifa-unified-footer .sifa-footer-columns {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
 @media(max-width:560px){html body footer.sifa-unified-footer .sifa-footer-columns {grid-template-columns:minmax(0,1fr) !important; gap:24px !important;} html body footer.sifa-unified-footer .sifa-footer-end {padding-bottom:55px !important;}}
 /* End SIFA unified footer v1 */
+
+/* SIFA shared operation feedback */
+body [data-sifa-busy="true"]::before {
+  content: "" !important;
+  display: inline-block !important;
+  position: static !important;
+  width: 16px !important;
+  height: 16px !important;
+  box-sizing: border-box;
+  margin: 0 10px 0 0 !important;
+  border: 2px solid #cbded4 !important;
+  border-top-color: #16834c !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  vertical-align: -3px;
+  animation: sifaOperationSpin .8s linear infinite;
+}
+body .sifa-operation-status {
+  padding: 10px 14px;
+  border: 1px solid #dce6ee;
+  border-radius: 10px;
+  background: #f4f8fb;
+  color: #062a52;
+  font-size: 14px;
+  margin: 8px 0;
+}
+body:has(#adminMessage[data-sifa-startup]) #loginCard,
+body:has(#cmMessage[data-sifa-startup]) #cmLogin {display:none !important;}
+@keyframes sifaOperationSpin {to {transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){body [data-sifa-busy="true"]::before{animation:none;}}
+
+
+/* SIFA workspace navigation — consistent return controls below the page title */
+html body main .sifa-workspace-return {
+ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+ gap:12px 20px; min-width:0; width:100%; margin:0 0 20px;
+ padding:12px 16px; background:#fff; border:1px solid #dce6ee; border-radius:12px;
+}
+html body main .sifa-workspace-label {font-size:14px;font-weight:800;color:#062a52;min-width:0;overflow-wrap:anywhere;}
+html body main .sifa-workspace-links {display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-end;gap:8px;min-width:0;max-width:100%;}
+html body main .sifa-workspace-links > :is(a,button) {
+ display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;
+ padding:10px 15px!important;margin:0!important;border:1px solid #c8d7e6!important;
+ border-radius:9px!important;background:#f4f8fb!important;color:#062a52!important;
+ font:inherit;font-size:13px!important;font-weight:750!important;line-height:1.35!important;
+ text-align:center;white-space:normal!important;overflow-wrap:anywhere;max-width:100%;min-width:0;
+ text-decoration:none;box-shadow:none!important;transform:none!important;cursor:pointer;
+}
+html body main .sifa-workspace-links > :first-child {background:#e6f5eb!important;color:#11643e!important;border-color:#b5dfc4!important;}
+html body main .sifa-workspace-links > :is(a,button):hover {background:#dceee5!important;}
+html body main .sifa-workspace-links > :is(a,button):focus-visible {outline:2px solid #16834c;outline-offset:3px;}
+html body.sifa-workspace > header > .container.nav {justify-content:flex-start!important;}
+html body.sifa-workspace > header .brand {min-width:0;max-width:100%;}
+html body.sifa-workspace > header .brand > span {min-width:0;overflow-wrap:anywhere;}
+html body #studentDashboard .sifa-student-toolbar > div {min-width:0;max-width:100%;}
+html body #studentDashboard .sifa-student-toolbar > div > :is(a,button) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;text-align:center;}
+@media(max-width:700px){
+ html body main .sifa-workspace-return {align-items:stretch;flex-direction:column;padding:12px;gap:10px;}
+ html body main .sifa-workspace-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));width:100%;}
+ html body main .sifa-workspace-links > :is(a,button) {width:100%;}
+ html body #studentDashboard .sifa-student-toolbar > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px;}
+}

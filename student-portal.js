@@ -214,6 +214,7 @@ const target = activePanel === loginPanel && loginMessage
   function profileNotice(text,type='info'){
     const box=$('profileSaveMessage'); box.textContent=text; box.className='portal-message '+type; box.hidden=!text;
     box.setAttribute('role',type==='error'?'alert':'status');
+    window.SIFASetBusy?.(box, text === 'Loading your saved details…');
   }
   function syncProfileControls(){
     const editable=profileReady&&!profileSaving;
@@ -277,6 +278,7 @@ const target = activePanel === loginPanel && loginMessage
     status.hidden = false;
     status.className = 'sifa-state';
     status.textContent = 'Loading your enrollments…';
+    window.SIFASetBusy?.(status,true);
     host.replaceChildren();
 
     try {
@@ -298,6 +300,7 @@ const target = activePanel === loginPanel && loginMessage
       if (!response.ok) throw new Error(result.error || 'Unable to load enrollments.');
       // Do not expose an older account's response if the user switched accounts.
       if (currentUser?.id !== userId) return;
+      window.SIFASetBusy?.(status,false);
       const enrollments = Array.isArray(result.enrollments) ? result.enrollments : [];
       if (!enrollments.length) {
         status.textContent = 'You do not have an enrollment yet. Explore SIFA programs to plan your next step.';
@@ -360,6 +363,7 @@ const target = activePanel === loginPanel && loginMessage
       }
     } catch (error) {
       if (currentUser?.id !== userId) return;
+      window.SIFASetBusy?.(status,false);
       console.error('Enrollment loading failed:', error);
       status.hidden = false;
       status.className = 'sifa-state error';
