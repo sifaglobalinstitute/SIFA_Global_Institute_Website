@@ -3,8 +3,9 @@
  const status=document.getElementById("learningStatus"), details=document.getElementById("learningDetails"), overview=document.getElementById("classroomOverview");
  if(!status||!details||!overview)return;
  function hideClassroom(){overview.hidden=true;details.hidden=true;details.replaceChildren();}
- function show(msg,type=""){status.textContent=msg;status.className="classroom-status"+(type?" "+type:"");}
+ function show(msg,type=""){window.SIFASetBusy?.(status,false);status.textContent=msg;status.className="classroom-status"+(type?" "+type:"");}
  function notice(kind,reason){
+  window.SIFASetBusy?.(status,false);
   hideClassroom();
   const messages={
    restricted:["Classroom access restricted","Your classroom is not currently available. Your enrollment or current payment eligibility must be confirmed before you can enter.","If you are not enrolled, explore the available programs and admission information. If you have an enrollment, check its status and any outstanding invoices in your Student Portal. Do not make another payment unless your payment record shows it is required.","View Student Dashboard","student-portal.html"],
@@ -28,6 +29,7 @@
   if(error){notice("unavailable");return;}
   if(!data.session){notice("signin");return;}
   void window.SIFALoadPhoto?.(sb,cfg,data.session.user.id);
+  status.textContent="Loading your classroom and course materials…";
   const r=await fetch(`${cfg.url}/functions/v1/sifa-classroom-api`,{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.anonKey,"Authorization":`Bearer ${data.session.access_token}`},body:JSON.stringify({action:"list-student",program:new URLSearchParams(location.search).get("program")||""})});
   const b=await r.json().catch(()=>({}));
   if(r.status===401){notice("signin");return;}

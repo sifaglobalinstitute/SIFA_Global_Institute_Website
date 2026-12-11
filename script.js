@@ -318,3 +318,21 @@ function appendMessageWithLinks(container, text) {
     startPasswordControls();
   }
 })();
+
+/* SIFA shared loading feedback: presentation only. */
+window.SIFASetBusy = function (element, busy) {
+  if (!element) return;
+  if (busy) element.setAttribute('data-sifa-busy', 'true');
+  else element.removeAttribute('data-sifa-busy');
+};
+window.SIFASectionLoading = async function (host, label, task) {
+  if (!host) return task();
+  const indicator = document.createElement('p');
+  indicator.className = 'sifa-operation-status';
+  indicator.setAttribute('role', 'status');
+  indicator.textContent = label;
+  window.SIFASetBusy(indicator, true);
+  host.before(indicator);
+  try { return await task(); }
+  finally { indicator.remove(); }
+};
