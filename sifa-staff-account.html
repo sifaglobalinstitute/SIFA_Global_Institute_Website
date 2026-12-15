@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Staff Account Settings | SIFA Global Institute</title><link rel="stylesheet" href="styles.css"><style>
+/* Staff settings only — SIFA navy, blue and green */
+body.sifa-staff-settings{background:#f3f7fa;color:#102033}
+.sifa-staff-settings main{width:min(1180px,94%);margin:auto;padding:24px 0 40px}
+.sifa-staff-settings .settings-hero{background:linear-gradient(120deg,#062a52,#0b4f8a 75%,#116b41);color:#fff;padding:24px 28px;border-radius:16px;border-bottom:4px solid #54c62f}
+.sifa-staff-settings .settings-hero .eyebrow{background:none;border:0;padding:0;color:#b7f68b;font-size:11px;letter-spacing:.1em}
+.sifa-staff-settings h1{font-size:clamp(27px,3.5vw,38px);line-height:1.15;margin:6px 0 0;letter-spacing:-.035em;color:#fff}
+.sifa-staff-settings main h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin:0 0 8px;color:#062a52}
+.sifa-staff-settings main p{margin:5px 0;color:#52677b;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.sifa-staff-settings .settings-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:10px 14px;background:#fff;border:1px solid #dce6ee;border-radius:12px}
+.sifa-staff-settings .settings-nav strong{font-size:13px;color:#062a52}
+.sifa-staff-settings .settings-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.sifa-staff-settings main .btn{min-height:44px;padding:9px 15px;font-size:13px;line-height:1.35;font-weight:700;border-radius:9px;white-space:normal;text-align:center;max-width:100%;cursor:pointer}
+.sifa-staff-settings main .btn-primary{background:#16834c;color:#fff;border:1px solid #16834c}
+.sifa-staff-settings main .btn-primary:hover{background:#10683c;transform:none}
+.sifa-staff-settings main .btn-secondary{background:#f4f8fb;color:#062a52;border:1px solid #d5e1ea}
+.sifa-staff-settings main .btn-secondary:hover{background:#e9f2f8}
+.sifa-staff-settings main .btn:disabled{opacity:.65;cursor:wait}
+.sifa-staff-settings main :focus-visible{outline:2px solid #0b4f8a;outline-offset:3px}
+.sifa-staff-settings .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.sifa-staff-settings .settings-card{background:#fff;border:1px solid #dce6ee;border-radius:14px;padding:20px;min-width:0;box-shadow:0 4px 16px #062a5205;scroll-margin-top:100px}
+.sifa-staff-settings .profile-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:22px;margin:0 0 14px;border-top:3px solid #54c62f}
+.sifa-staff-settings .identity{display:flex;align-items:center;gap:16px;min-width:0}
+.sifa-staff-settings .identity>div{min-width:0;overflow-wrap:anywhere}
+.sifa-staff-settings .identity h2{font-size:23px;margin:0 0 5px}
+.sifa-staff-settings .identity #settingsRole{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8f5ec;color:#17643b;font-weight:700;font-size:12px;margin:0}
+.sifa-staff-settings .sifa-staff-avatar{position:relative;overflow:hidden;width:88px;height:88px;border-radius:50%;background:#e8f5ec;color:#17643b;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none;border:3px solid #d2e9db}
+.sifa-staff-settings .sifa-staff-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sifa-staff-settings .settings-card form{display:grid;gap:10px;margin-top:10px;min-width:0}
+.sifa-staff-settings .profile-card form{margin:0;padding-left:22px;border-left:1px solid #e0e9ef}
+.sifa-staff-settings .settings-card label{display:block;font-size:13px;font-weight:700;color:#193650}
+.sifa-staff-settings .settings-card input{min-width:0;max-width:100%;min-height:44px;padding:9px 12px;font-size:14px;font-weight:400;border:1px solid #d5e1ea;border-radius:9px;margin-top:5px;background:#fff}
+.sifa-staff-settings input[type=file]{padding:6px;font-size:12px;color:#52677b}
+.sifa-staff-settings input::file-selector-button{border:0;background:#e7f0f8;color:#062a52;font:inherit;font-weight:700;padding:9px 12px;border-radius:6px;margin-right:8px;cursor:pointer}
+.sifa-staff-settings .settings-card small{display:block;color:#52677b;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.sifa-staff-settings .settings-card .btn{justify-self:start}
+.sifa-staff-settings .settings-card dl{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0;margin:8px 0 12px;font-size:13px}
+.sifa-staff-settings dt,.sifa-staff-settings dd{padding:9px 0;border-bottom:1px solid #e8eef3;min-width:0;overflow-wrap:anywhere}
+.sifa-staff-settings dt{font-weight:700;color:#52677b;padding-right:8px}
+.sifa-staff-settings dd{margin:0;color:#102033}
+.sifa-staff-settings .settings-message{padding:10px 14px;border-left:3px solid #16834c;background:#eaf6ee;color:#17643b;border-radius:8px;margin:12px 0;font-size:13px;overflow-wrap:anywhere}
+.sifa-staff-settings .settings-message[data-error=true]{background:#fff1f1;border-color:#b42318;color:#8a2222}
+.sifa-staff-settings main [role=status],.sifa-staff-settings main [role=alert]{overflow-wrap:anywhere}
+.sifa-staff-settings .settings-card p[role=status]:empty{display:none}
+.sifa-staff-settings .settings-card p[data-error=true]{color:#a22020}
+.sifa-staff-settings .settings-card p[data-error=false]:not(:empty){color:#17643b}
+.sifa-staff-settings .settings-index{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.sifa-staff-settings .settings-index a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:white;border:1px solid #dce6ee;border-radius:8px;font-weight:700;font-size:13px;color:#0b4f8a;white-space:normal}
+.sifa-staff-settings .settings-index a:hover{background:#eaf3fa}
+.sifa-staff-settings .support-links a{color:#0b4f8a;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sifa-staff-settings .settings-note{margin:0 0 14px!important;padding:10px 13px;background:#edf3f9;border-radius:9px;border-left:3px solid #0b4f8a;font-size:13px!important}
+@media(max-width:760px){.sifa-staff-settings main{padding:16px 0 30px}.sifa-staff-settings .settings-hero{padding:18px}.sifa-staff-settings .settings-grid,.sifa-staff-settings .profile-card{grid-template-columns:minmax(0,1fr)}.sifa-staff-settings .settings-card{padding:16px}.sifa-staff-settings .profile-card{gap:14px}.sifa-staff-settings .profile-card form{padding:14px 0 0;border-left:0;border-top:1px solid #e0e9ef}.sifa-staff-settings .settings-nav .settings-actions{width:100%}.sifa-staff-settings .settings-actions .btn{flex:1 1 140px}.sifa-staff-settings .settings-index a{flex:1 1 120px;justify-content:center}}
+@media(max-width:360px){.sifa-staff-settings .identity{gap:10px}.sifa-staff-settings .sifa-staff-avatar{width:64px;height:64px}.sifa-staff-settings .identity h2{font-size:19px}.sifa-staff-settings .settings-card dl{grid-template-columns:1fr;gap:0}.sifa-staff-settings dt{border:0;padding-bottom:0}.sifa-staff-settings dd{padding-top:3px}.sifa-staff-settings .settings-actions .btn{flex-basis:100%}}
+</style></head><body class="sifa-staff-settings"><header><div class="container nav"><a class="brand" href="index.html"><img src="assets/sifa-logo.png" alt="SIFA logo"><span>SIFA Global Institute<small>Restricted staff account</small></span></a></div></header><main>
+  <div class="settings-hero"><span class="eyebrow">Restricted staff area</span><h1>Staff Account Settings</h1></div>
+  <nav class="settings-nav" aria-label="Staff workspace navigation"><strong>Staff workspace</strong><div class="settings-actions"><a class="btn btn-secondary" href="sifa-admin.html">← Staff Console</a><a class="btn btn-secondary" href="student-portal.html">Student Portal</a></div></nav>
+  <div id="staffSettingsStatus" class="settings-message" role="status" aria-live="polite" data-sifa-busy="true">Verifying your secure staff session…</div>
+  <noscript><p>JavaScript is required to use these settings.</p></noscript>
+  <section id="staffSettingsPanel" hidden style="padding:0">
+    <nav class="settings-index" aria-label="Account settings sections"><a href="#staff-profile">Profile</a><a href="#staff-details">Personal details</a><a href="#staff-email">Email</a><a href="#staff-password">Password</a><a href="#staff-sessions">Sessions</a></nav>
+    <article class="settings-card profile-card" id="staff-profile">
+      <div class="identity"><div class="sifa-staff-avatar" id="settingsAvatar" aria-hidden="true">S</div><div><h2 id="settingsName">Staff member</h2><p id="settingsRole"></p><p id="settingsEmail"></p></div></div>
+      <form id="photoForm"><label>Profile photograph<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><small>Private staff photo · JPEG, PNG or WebP · Up to 8 MB</small><div class="settings-actions"><button class="btn btn-primary" type="submit">Save photo</button><button class="btn btn-secondary" type="button" id="removePhoto">Remove photo</button></div><p role="status" id="photoStatus"></p></form>
+    </article>
+    <div class="settings-grid">
+      <article class="settings-card" id="staff-details"><h2>Personal information</h2><form id="profileForm"><label>Full name / display name<input name="full_name" required minlength="2" maxlength="160" autocomplete="name"></label><label>Staff telephone (optional)<input name="staff_phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Country (optional)<input name="staff_country" maxlength="100" autocomplete="country-name"></label><small>Name is shared with your SIFA login. Telephone and country are staff-specific.</small><button class="btn btn-primary" type="submit">Save profile</button><p id="profileStatus" role="status"></p></form></article>
+      <article class="settings-card"><h2>Account information</h2><dl><dt>Staff role</dt><dd id="roleValue"></dd><dt>Staff access</dt><dd>Verified active</dd><dt>Login email</dt><dd id="emailValue"></dd><dt>Email verification</dt><dd id="verifiedValue"></dd><dt>Member since</dt><dd id="createdValue"></dd></dl><small>Staff permissions are managed by SIFA and cannot be changed here.</small></article>
+    </div>
+    <p class="settings-note" style="margin-top:14px!important">Email and password changes apply to your shared SIFA login, including student access if you use the same account.</p>
+    <div class="settings-grid">
+      <article class="settings-card" id="staff-email"><h2>Login email</h2><p>Confirm the change using the instructions sent to your inboxes.</p><form id="emailForm"><label>New email address<input name="email" type="email" required autocomplete="email"></label><button class="btn btn-primary" type="submit">Request email change</button><p id="emailStatus" role="status"></p></form></article>
+      <article class="settings-card" id="staff-password"><h2>Password &amp; security</h2><form id="passwordForm"><label>Current password<input name="current" type="password" required autocomplete="current-password"></label><label>New password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="staffPasswordHint"></label><small id="staffPasswordHint">Use a unique password with at least 12 characters (maximum 72 UTF-8 bytes).</small><label>Confirm new password<input name="confirm" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label><button class="btn btn-primary" type="submit">Change password</button><p id="passwordStatus" role="status"></p></form></article>
+      <article class="settings-card" id="staff-sessions"><h2>Active sessions</h2><p>Sign out on this device or revoke refresh sessions across devices.</p><div class="settings-actions"><button id="localLogout" type="button" class="btn btn-secondary">Sign out here</button><button id="globalLogout" type="button" class="btn btn-secondary">Sign out all sessions</button></div><small>Existing access tokens may remain valid until expiry.</small><p id="sessionStatus" role="status"></p></article>
+      <article class="settings-card"><h2>Privacy &amp; support</h2><p>Staff photos are stored separately from student application photos.</p><p class="support-links"><a href="privacy.html">Privacy Policy</a> · <a href="contact.html">Contact SIFA</a></p><small>Never share passwords or verification codes.</small></article>
+    </div>
+  </section>
+</main><footer class="sifa-unified-footer" aria-label="SIFA Global Institute footer">
+  <div class="sifa-footer-columns">
+    <div><img class="sifa-footer-mark" src="assets/sifa-logo.webp" alt="SIFA Global Institute" width="100" height="100"><h3>SIFA Global Institute</h3><p>Empowering Financial Professionals Through Technology.</p><p class="sifa-footer-motto">Learn. Practice. Grow.</p></div>
+    <div><h3>Explore</h3><a href="about.html">About SIFA</a><a href="founder.html">Founder</a><a href="courses.html">Courses</a><a href="learning.html">Learning</a><a href="resources.html">Resources</a><a href="ai-support.html">SIFA AI</a></div>
+    <div><h3>Credentials</h3><a href="certifications.html">SIFA Certifications</a><a href="verify.html">Verify a Certificate</a><a href="scholarships.html">Scholarships &amp; Fee Waivers</a><a href="privacy.html">Privacy Policy</a></div>
+    <div><h3>Contact</h3><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=sifaglobalinstitute12@gmail.com">sifaglobalinstitute12@gmail.com</a><p>Türkiye:<br><a href="tel:+905372746944">+90 537 274 6944</a></p><p>Founder · Rwanda:<br><a href="tel:+250782817643">+250 782 817 643</a></p><p>Country Coordinator · Rwanda:<br><a href="tel:+250796965639">+250 796 965 639</a></p><a href="mailto:sifaglobalinstitute12@gmail.com">Send an email</a><a href="https://wa.me/250796965639" target="_blank" rel="noopener noreferrer">Coordinator WhatsApp</a><a href="contact.html">Contact SIFA</a>
+<div aria-label="SIFA Global Institute social media" class="sifa-unified-social">
+<a aria-label="Instagram" href="https://instagram.com/sifaglobalinstitute" rel="noopener noreferrer" target="_blank" title="Instagram">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="none" height="18" rx="5" stroke="currentColor" stroke-width="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="2"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1.2"></circle></svg>
+</a>
+<a aria-label="Facebook" href="https://facebook.com/SIFAGlobalInstitute" rel="noopener noreferrer" target="_blank" title="Facebook">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="LinkedIn" href="https://linkedin.com/in/sifa-global-institute-24a360288" rel="noopener noreferrer" target="_blank" title="LinkedIn">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="currentColor" height="11" width="4" x="4" y="9"></rect><circle cx="6" cy="5.5" fill="currentColor" r="2"></circle><path d="M11 9h4v1.5c1-1.2 2.2-2 4.2-2 3.3 0 4.8 2.1 4.8 6v5.5h-4v-5c0-1.8-.6-3-2.1-3-1.5 0-2.1 1.1-2.1 3v5h-4V9z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="YouTube" href="https://youtube.com/@sifaglobalinstitute" rel="noopener noreferrer" target="_blank" title="YouTube">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="currentColor" height="12" rx="4" width="19" x="2.5" y="6"></rect><path d="M10 9l5 3-5 3V9z" fill="#041d39"></path></svg>
+</a>
+<a aria-label="TikTok" href="https://vm.tiktok.com/ZS9Dqdpa9k61u-7HzPe/" rel="noopener noreferrer" target="_blank" title="TikTok">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h3c.3 1.8 1.3 3.1 3 3.7v3.1c-1.1-.1-2.1-.4-3-1v5.5c0 3.5-2.5 5.7-5.6 5.7-3 0-5.4-2.2-5.4-5.2 0-3.2 2.7-5.4 6-5.1v3.2c-1.4-.3-2.7.5-2.7 1.9 0 1.1.9 2 2 2 1.3 0 2.7-.8 2.7-2.8V4z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="X" href="https://x.com/sifaglobal12" rel="noopener noreferrer" target="_blank" title="X">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h4.5l3.3 4.5L16.6 4H19l-5.1 5.8L20 20h-4.5l-3.8-5.1L7.2 20H4.8l5.5-6.3L5 4zm3.8 1.8H7.2l8.9 12.4h1.6L8.8 5.8z" fill="currentColor"></path></svg>
+</a>
+<a aria-label="WhatsApp — Rwanda contact" href="https://wa.me/250782817643" rel="noopener noreferrer" target="_blank" title="WhatsApp — Rwanda contact">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.15 1.6 5.96L.12 24l6.32-1.66a11.87 11.87 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.47-8.42ZM12.1 21.75a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.9 9.89Zm5.43-7.41c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.52.07-.8.37-.28.3-1.05 1.02-1.05 2.49s1.08 2.89 1.23 3.09c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" fill="currentColor"></path></svg>
+</a>
+</div>
+    </div>
+  </div>
+  <div class="sifa-footer-end"><span>© <span data-year>2026</span> SIFA Global Institute. All rights reserved.</span><span>Software Institute for Financial Accountants</span></div>
+</footer><script src="script.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script><script src="supabase-config.js"></script><script src="sifa-staff-account.js"></script></body></html>

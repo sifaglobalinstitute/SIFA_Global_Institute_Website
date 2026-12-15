@@ -1668,3 +1668,15 @@ html body #studentDashboard .sifa-student-toolbar > div > :is(a,button) {display
  html body main .sifa-workspace-links > :is(a,button) {width:100%;}
  html body #studentDashboard .sifa-student-toolbar > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px;}
 }
+
+/* Staff account settings — scoped to staff workspaces */
+.staff-avatar {position:relative;overflow:hidden;flex-shrink:0}
+.staff-avatar img[data-staff-photo], .sifa-staff-avatar img[data-staff-photo]{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover!important;border-radius:50%}
+.sifa-staff-account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.sifa-staff-account-actions .btn{white-space:normal;text-align:center;min-height:44px}
+@media(max-width:700px){.sifa-staff-account-actions{width:100%}.sifa-staff-account-actions .btn{flex:1 1 160px}.cm-staff-toolbar .cm-actions>.btn{flex:1 1 150px;white-space:normal}}
+
+.sifa-staff-account-actions a[href="sifa-staff-account.html"],.cm-staff-toolbar a[href="sifa-staff-account.html"]{background:#e7f7ed!important;color:#105c38!important;border-color:#9bcbb1!important;font-weight:800!important}
+.sifa-staff-settings .settings-message[data-sifa-busy="true"]{display:flex;align-items:center;gap:8px}
+.sifa-staff-settings .settings-card [data-error="true"]{color:#8a2222}
+.sifa-staff-settings .settings-hero .eyebrow{color:#a4efbc!important}

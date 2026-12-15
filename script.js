@@ -336,3 +336,31 @@ window.SIFASectionLoading = async function (host, label, task) {
   try { return await task(); }
   finally { indicator.remove(); }
 };
+
+// SIFA private staff avatar: no public URL and no student application photo.
+window.SIFAClearStaffPhoto = function(host) {
+  if (!host) return;
+  host.dataset.staffPhotoSeq = String(Number(host.dataset.staffPhotoSeq || 0) + 1);
+  const old = host.querySelector('img[data-staff-photo]');
+  if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+};
+window.SIFAStaffPhoto = async function (client, userId, host) {
+  if (!host || !userId) return false;
+  window.SIFAClearStaffPhoto(host);
+  const seq = host.dataset.staffPhotoSeq;
+  try {
+    const bucket = client.storage.from('sifa-staff-photos');
+    // A successful empty list is normal for staff who have not uploaded a photo.
+    const {data: files, error: listError} = await bucket.list(userId, {limit:10, search:'avatar.jpg'});
+    if (listError || !files?.some(f => f.name === 'avatar.jpg') || host.dataset.staffPhotoSeq !== seq) return false;
+    const {data, error} = await bucket.download(userId + '/avatar.jpg');
+    if (error || !data || data.size > 2097152 || !/^image\/jpeg(?:$|;)/i.test(data.type)) return false;
+    const {data: current} = await client.auth.getSession();
+    if (current.session?.user.id !== userId || host.dataset.staffPhotoSeq !== seq) return false;
+    const img = document.createElement('img'); img.alt = ''; img.dataset.staffPhoto = 'true';
+    const url = URL.createObjectURL(data); img.src = url;
+    img.addEventListener('load', () => URL.revokeObjectURL(url), {once:true});
+    img.addEventListener('error', () => { URL.revokeObjectURL(url); img.remove(); }, {once:true});
+    host.append(img); return true;
+  } catch (_) { return false; }
+};
