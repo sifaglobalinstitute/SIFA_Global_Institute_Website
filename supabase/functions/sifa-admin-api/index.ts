@@ -256,6 +256,75 @@ const audit = async (
       return response(200,{items:items.filter(Boolean)},origin);
     }
 
+    if(action==="list_removed_staff") {
+      if(!isOwner) return response(403,{error:"Only the SIFA owner can view removed staff accounts."},origin);
+      const {data:events,error:eventsError}=await admin
+        .from("sifa_audit_log")
+        .select("id,actor_user_id,action,entity_id,after_data,reason,created_at")
+        .eq("entity_type","staff_role")
+        .eq("action","staff_access_removed")
+        .order("created_at",{ascending:false})
+        .limit(200);
+      if(eventsError) throw eventsError;
+      const removedIds=[...new Set<string>((events||[]).map((event:any)=>String(event.entity_id||"")).filter((id:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
+      const permanentlyDeletedIds=new Set<string>();
+      if(removedIds.length){
+        const {data:deletedEvents,error:deletedEventsError}=await admin.from("sifa_audit_log")
+          .select("entity_id").eq("entity_type","staff_role")
+          .eq("action","staff_account_permanently_deleted").in("entity_id",removedIds);
+        if(deletedEventsError) throw deletedEventsError;
+        for(const event of deletedEvents||[])permanentlyDeletedIds.add(String(event.entity_id||""));
+      }
+      const currentIds=new Set<string>();
+      if(removedIds.length){
+        const {data:currentRoles,error:currentRolesError}=await admin.from("sifa_staff_roles")
+          .select("user_id").in("user_id",removedIds);
+        if(currentRolesError) throw currentRolesError;
+        for(const role of currentRoles||[])currentIds.add(String(role.user_id));
+      }
+      const actorIds=[...new Set<string>((events||[]).map((event:any)=>String(event.actor_user_id||"")).filter((id:string)=>id.length>0))];
+      const targetIds=[...new Set<string>((events||[]).map((event:any)=>String(event.entity_id||"")).filter((id:string)=>id.length>0&&!currentIds.has(id)&&!permanentlyDeletedIds.has(id)))];
+      const profileIds=[...new Set<string>([...actorIds,...targetIds])];
+      const profiles=new Map<string,any>();
+      const missingTargetIds=new Set<string>();
+      await Promise.all(profileIds.map(async (profileId:string)=>{
+        const {data:profileResult,error:profileError}=await admin.auth.admin.getUserById(profileId);
+        if(profileResult?.user)profiles.set(profileId,profileResult.user);
+        else if(targetIds.includes(profileId) && profileError &&
+          (profileError.status===404 || profileError.code==="user_not_found" || /user not found|not found/i.test(String(profileError.message||"")))) {
+          missingTargetIds.add(profileId);
+        } else if(profileError) {
+          throw profileError;
+        }
+      }));
+      const seen=new Set<string>();
+      const items:any[]=[];
+      for(const event of events||[]){
+        const userId=String(event.entity_id||"");
+        if(!userId||currentIds.has(userId)||permanentlyDeletedIds.has(userId)||missingTargetIds.has(userId)||seen.has(userId))continue;
+        seen.add(userId);
+        const data=event.after_data&&typeof event.after_data==="object"?event.after_data:{};
+        const targetUser=profiles.get(userId);
+        const actorUser=profiles.get(String(event.actor_user_id||""));
+        const {data:photo}=await admin.storage.from("sifa-staff-photos").createSignedUrl(`${userId}/avatar.jpg`,300);
+        items.push({
+          id:event.id,
+          user_id:userId,
+          email:clean(data.email,254)||clean(targetUser?.email,254),
+          full_name:clean(data.full_name,160)||clean(targetUser?.user_metadata?.full_name||targetUser?.user_metadata?.name,160),
+          role:clean(data.role,40),
+          position_title:clean(data.position_title,120),
+          permissions:Array.isArray(data.permissions)?data.permissions.filter((p:unknown)=>typeof p==="string"&&allowedPermissionKeys.includes(p as string)):[],
+          removed_by:clean(actorUser?.user_metadata?.full_name||actorUser?.user_metadata?.name||actorUser?.email,160)||"SIFA owner",
+          photo_url:photo?.signedUrl||null,
+          reason:clean(event.reason,500),
+          removed_at:event.created_at,
+          status:"removed"
+        });
+      }
+      return response(200,{items},origin);
+    }
+
     if(action==="list_staff_activity") {
       if(!isOwner) return response(403,{error:"Only the SIFA owner can view staff access activity."},origin);
       const {data:events,error:eventsError}=await admin
@@ -266,25 +335,37 @@ const audit = async (
         .limit(100);
       if(eventsError) throw eventsError;
       const actorIds:string[]=[...new Set<string>((events||[]).map((event:any)=>String(event.actor_user_id||"")).filter((id:string)=>id.length>0))];
-      const actorNames=new Map<string,string>();
-      await Promise.all(actorIds.map(async (actorId:string)=>{
-        const {data:actorResult}=await admin.auth.admin.getUserById(actorId);
-        const actor=actorResult?.user;
-        if(actor) actorNames.set(actorId,clean(actor.user_metadata?.full_name||actor.user_metadata?.name||actor.email||"SIFA staff",160));
+      const targetIds:string[]=[...new Set<string>((events||[]).map((event:any)=>String(event.entity_id||"")).filter((id:string)=>id.length>0))];
+      const profileIds=[...new Set<string>([...actorIds,...targetIds])];
+      const profiles=new Map<string,any>();
+      await Promise.all(profileIds.map(async (profileId:string)=>{
+        const {data:profileResult}=await admin.auth.admin.getUserById(profileId);
+        if(profileResult?.user)profiles.set(profileId,profileResult.user);
       }));
       const items=(events||[]).map((event:any)=>{
         const data=event.after_data&&typeof event.after_data==="object"?event.after_data:{};
+        const action=clean(event.action,80);
+        const targetUser=profiles.get(String(event.entity_id||""));
+        const actorUser=profiles.get(String(event.actor_user_id||""));
+        let active=data.active===true;
+        let invitationPending=data.invitation_pending===true;
+        // Older invitation audit rows sometimes omitted their pending flag or
+        // stored an incorrect active value. The action itself is authoritative.
+        if(action==="staff_invited") { active=false; invitationPending=true; }
+        else if(action==="staff_invitation_accepted" || action==="staff_access_reactivated") { active=true; invitationPending=false; }
+        else if(action==="staff_access_removed" || action==="staff_access_deactivated") { active=false; invitationPending=false; }
         return {
           id:event.id,
-          action:clean(event.action,80),
-          target_email:clean(data.email,254),
-          full_name:clean(data.full_name,160),
+          user_id:String(event.entity_id||""),
+          action,
+          target_email:clean(data.email,254)||clean(targetUser?.email,254),
+          full_name:clean(data.full_name,160)||clean(targetUser?.user_metadata?.full_name||targetUser?.user_metadata?.name,160),
           role:clean(data.role,40),
           position_title:clean(data.position_title,120),
-          active:data.active===true,
-          invitation_pending:data.invitation_pending===true,
+          active,
+          invitation_pending:invitationPending,
           permissions:Array.isArray(data.permissions)?data.permissions.filter((p:unknown)=>typeof p==="string"&&allowedPermissionKeys.includes(p as string)):[],
-          actor_name:actorNames.get(event.actor_user_id)||"SIFA owner",
+          actor_name:clean(data.actor_name_snapshot,160)||clean(actorUser?.user_metadata?.full_name||actorUser?.user_metadata?.name||actorUser?.email,160)||"Former SIFA staff member",
           reason:clean(event.reason,500),
           created_at:event.created_at
         };
@@ -342,6 +423,121 @@ const audit = async (
         message:auditSaved
           ? "Staff member removed from the SIFA team. Their staff access is revoked; their login and student records remain intact."
           : "Staff member removed and staff access revoked. Warning: the activity record could not be saved; check the audit log."
+      },origin);
+    }
+
+    if(action==="permanently_delete_staff_account" || action==="permanently_delete_removed_staff_account") {
+      if(!isOwner) return response(403,{error:"Only the SIFA owner can permanently delete staff logins or cancel pending invitations."},origin);
+      const targetId=clean(body.user_id,80);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId)) {
+        return response(400,{error:"A valid SIFA staff account ID is required."},origin);
+      }
+      if(targetId===userId) return response(403,{error:"The protected SIFA owner login cannot be deleted."},origin);
+
+      const {data:currentRole,error:currentRoleError}=await admin.from("sifa_staff_roles")
+        .select("user_id,is_owner,active,role,permissions,position_title,created_at")
+        .eq("user_id",targetId).maybeSingle();
+      if(currentRoleError) throw currentRoleError;
+      if(currentRole?.is_owner===true) return response(403,{error:"The protected SIFA owner account cannot be deleted."},origin);
+
+      const {data:targetUserResult,error:targetUserError}=await admin.auth.admin.getUserById(targetId);
+      const userNotFound=Boolean(targetUserError && (
+        targetUserError.status===404 || targetUserError.code==="user_not_found" ||
+        /user not found|not found/i.test(String(targetUserError.message||""))
+      ));
+      if(targetUserError && !userNotFound) {
+        console.error("SIFA permanent-delete account lookup failed:",targetUserError.message);
+        return response(503,{error:"SIFA could not verify this login. No account was deleted. Please try again."},origin);
+      }
+      const targetUser=targetUserResult?.user||null;
+      const {data:historyEvents,error:historyError}=await admin.from("sifa_audit_log")
+        .select("id,action,after_data,created_at")
+        .eq("entity_type","staff_role").eq("entity_id",targetId)
+        .order("created_at",{ascending:false}).limit(1000);
+      if(historyError) throw historyError;
+      const staffHistoryActions=[
+        "staff_invited","staff_invitation_accepted","staff_access_updated",
+        "staff_access_deactivated","staff_access_reactivated","staff_access_removed",
+        "staff_account_permanently_deleted"
+      ];
+      const knownStaff=Boolean(currentRole) || targetUser?.app_metadata?.sifa_staff_invitation_pending===true ||
+        (historyEvents||[]).some((event:any)=>staffHistoryActions.includes(String(event.action||"")));
+      if(!knownStaff) return response(404,{error:"This login is not registered as a SIFA staff account, pending invitation or removed staff account."},origin);
+
+      const latestStaffEvent=(historyEvents||[]).find((event:any)=>staffHistoryActions.includes(String(event.action||"")));
+      const eventData=latestStaffEvent?.after_data&&typeof latestStaffEvent.after_data==="object"?latestStaffEvent.after_data:{};
+      const email=clean(targetUser?.email,254).toLowerCase()||clean(eventData.email,254).toLowerCase();
+      if(email===OWNER_EMAIL) return response(403,{error:"The protected SIFA owner login cannot be deleted."},origin);
+      const fullName=clean(targetUser?.user_metadata?.full_name||targetUser?.user_metadata?.name,160)||clean(eventData.full_name,160);
+      const invitationPending=targetUser?.app_metadata?.sifa_staff_invitation_pending===true;
+      const previousStatus=invitationPending?"pending":currentRole?.active===true?"active":currentRole?"inactive":"removed";
+
+      // Protect institutional records. Deleting a staff login must never erase a student's
+      // applications, enrollments, receipts or classroom materials.
+      const protectedReferences=[
+        {table:"applications",column:"user_id",label:"legacy student applications"},
+        {table:"sifa_public_applications",column:"linked_user_id",label:"linked public applications"},
+        {table:"sifa_enrollments",column:"student_user_id",label:"student enrollments"},
+        {table:"sifa_payment_receipts",column:"student_user_id",label:"payment receipts"},
+        {table:"sifa_learning_materials",column:"created_by",label:"classroom learning materials"}
+      ];
+      const linkedRecords:string[]=[];
+      for(const reference of protectedReferences){
+        const {data:linked,error:linkedError}=await admin.from(reference.table)
+          .select("id").eq(reference.column,targetId).limit(1);
+        if(linkedError) {
+          console.error("SIFA permanent-delete safety check failed:",reference.table,linkedError.message);
+          return response(503,{error:"SIFA could not verify all student, payment and classroom records. No login was deleted. Please try again later."},origin);
+        }
+        if(linked&&linked.length)linkedRecords.push(reference.label);
+      }
+      if(linkedRecords.length) {
+        return response(409,{error:"Permanent deletion is blocked because this account is still linked to "+linkedRecords.join(", ")+". Its staff access can be removed, but these institutional records must be safely reassigned or archived first."},origin);
+      }
+
+      // Delete the Supabase Auth user. This cancels pending invitations and invalidates sessions.
+      // A missing Auth user is allowed here so a previous interrupted cleanup can be completed.
+      if(targetUser) {
+        const {error:deleteError}=await admin.auth.admin.deleteUser(targetId);
+        if(deleteError) {
+          console.error("SIFA permanent staff login deletion failed:",deleteError.message);
+          return response(409,{error:"Supabase could not permanently delete this login. No completion was confirmed. Check linked records and try again."},origin);
+        }
+      }
+
+      // Remove any orphaned staff role and profile photo.
+      const {error:roleCleanupError}=await admin.from("sifa_staff_roles")
+        .delete().eq("user_id",targetId).eq("is_owner",false);
+      if(roleCleanupError) {
+        console.error("SIFA permanent-delete staff-role cleanup failed:",roleCleanupError.message);
+        return response(503,{error:"The login was deleted, but its remaining staff-role record could not be cleared. Retry Delete permanently to finish cleanup."},origin);
+      }
+      try {
+        const {error:photoError}=await admin.storage.from("sifa-staff-photos").remove([`${targetId}/avatar.jpg`]);
+        if(photoError) console.warn("SIFA staff photo cleanup skipped:",photoError.message);
+      } catch(error) { console.warn("SIFA staff photo cleanup skipped:",error); }
+
+      // The owner explicitly requested a clean staff directory and activity list.
+      // Remove all staff-role events where this account was the subject or actor.
+      // No new deletion event is written, so the deleted account cannot reappear in either list.
+      const {error:subjectActivityError}=await admin.from("sifa_audit_log").delete()
+        .eq("entity_type","staff_role").eq("entity_id",targetId);
+      if(subjectActivityError) {
+        console.error("SIFA staff activity subject cleanup failed:",subjectActivityError.message);
+        return response(503,{error:"The login was deleted, but its staff-access activity entries could not all be cleared. Retry Delete permanently to finish cleanup."},origin);
+      }
+      const {error:actorActivityError}=await admin.from("sifa_audit_log").delete()
+        .eq("entity_type","staff_role").eq("actor_user_id",targetId);
+      if(actorActivityError) {
+        console.error("SIFA staff activity actor cleanup failed:",actorActivityError.message);
+        return response(503,{error:"The login was deleted, but some staff activity entries created by this account could not be cleared. Retry Delete permanently to finish cleanup."},origin);
+      }
+
+      return response(200,{
+        ok:true,
+        login_deleted:Boolean(targetUser),
+        activity_removed:true,
+        message:"The "+previousStatus+" SIFA account, pending invitation, staff profile, photo and all staff-access activity entries linked to this account have been permanently deleted. Student, payment and classroom records were not deleted."
       },origin);
     }
 

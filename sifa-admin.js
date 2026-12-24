@@ -117,7 +117,7 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
     return String(name||'S').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'S';
   }
   function collapseWorkspaceAccordions(){
-    document.querySelectorAll('.staff-nav-group,.staff-team-accounts-panel,.staff-invite-panel,.staff-member-edit,[data-sifa-receipt-group],[data-program],[data-enrollment-id]').forEach(panel=>{panel.open=false;});
+    document.querySelectorAll('.staff-nav-group,.staff-team-accounts-panel,.staff-invite-panel,.staff-member-edit,.staff-removed-accounts-panel,[data-sifa-receipt-group],[data-program],[data-enrollment-id]').forEach(panel=>{panel.open=false;});
   }
   function resetAllAccordions(){
     document.querySelectorAll('details').forEach(panel=>{panel.open=false;});
@@ -136,31 +136,167 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
       button.removeAttribute('aria-busy');
     }
   }
+  function staffDateLabel(value){
+    if(!value)return 'Date unavailable';
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?'Date unavailable':date.toLocaleString();
+  }
+  function filterTeamDirectory(){
+    const host=$('staffMembersList');if(!host)return;
+    const query=String($('staffTeamSearch')?.value||'').trim().toLowerCase();
+    const status=String($('staffTeamStatus')?.value||'all');
+    const cards=[...host.querySelectorAll('.staff-member-card')];
+    let visible=0;
+    for(const card of cards){
+      const matchesText=!query||(card.dataset.search||'').includes(query);
+      // Keep the protected owner visible for every status filter. The filter
+      // is intended to narrow regular staff accounts, not hide the owner.
+      const isProtectedOwner=card.dataset.teamStatus==='owner';
+      const matchesStatus=isProtectedOwner||status==='all'||card.dataset.teamStatus===status;
+      card.hidden=!(matchesText&&matchesStatus);
+      if(!card.hidden)visible++;
+    }
+    const note=$('staffTeamNoResults');
+    if(note)note.hidden=cards.length===0||visible>0;
+  }
+  function filterRemovedDirectory(){
+    const host=$('removedStaffList');if(!host)return;
+    const query=String($('staffRemovedSearch')?.value||'').trim().toLowerCase();
+    for(const card of host.querySelectorAll('.staff-removed-card'))card.hidden=Boolean(query)&&!(card.dataset.search||'').includes(query);
+  }
+  function scrollToTeamSection(element){
+    if(!element)return;
+    element.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  function focusCurrentTeam(status='all'){
+    const search=$('staffTeamSearch');if(search)search.value='';
+    const filter=$('staffTeamStatus');if(filter)filter.value=status;
+    filterTeamDirectory();
+    scrollToTeamSection(document.querySelector('.staff-directory-section'));
+  }
+  function focusRemovedAccounts(){
+    const panel=$('staffRemovedPanel');if(!panel)return;
+    const search=$('staffRemovedSearch');if(search)search.value='';
+    filterRemovedDirectory();
+    panel.open=true;
+    scrollToTeamSection(panel);
+  }
+  async function permanentlyDeleteStaffAccount(item,triggerButton){
+    const email=String(item?.email||'').trim().toLowerCase();
+    const userId=String(item?.user_id||'').trim();
+    if(!email||!userId){teamMessage('This staff record is missing its login identity. Refresh the team list before trying again.','error');return;}
+    if(item.is_owner||email==='sifaglobalinstitute12@gmail.com'){
+      teamMessage('The protected SIFA owner account cannot be deleted.','error');return;
+    }
+    const pending=item.invitation_pending===true;
+    const active=item.active===true&&!pending;
+    const statusText=pending?'pending invitation':active?'active staff account':item.status==='removed'?'removed staff account':'inactive staff account';
+    const confirmation=await workflowDialog(
+      'Permanently delete SIFA account',
+      'This permanently deletes the Supabase login, cancels any pending invitation, removes the staff profile and photo, and erases this account’s SIFA staff-access activity entries. The person will no longer be able to sign in. This action cannot be undone.',
+      'Account: '+email+'\nStatus: '+statusText+'\n\nThe account and its staff-access activity entries will disappear from Current team, Removed accounts and Staff access activity. Student, payment and classroom records are protected; SIFA will refuse deletion if those records are still linked to this login.',
+      [{key:'confirm_email',label:'Type this exact email address to confirm: '+email,type:'email'}],
+      '#a92f27','Delete permanently',
+      'I understand this permanently deletes the SIFA login and all staff-access activity entries for this account.'
+    );
+    if(!confirmation)return;
+    if(String(confirmation.confirm_email||'').trim().toLowerCase()!==email){
+      teamMessage('The email address did not match. No account was deleted.','error');return;
+    }
+    const oldLabel=triggerButton?.textContent||'Delete permanently';
+    if(triggerButton){triggerButton.disabled=true;triggerButton.textContent='Deleting…';}
+    try{
+      const result=await api('permanently_delete_staff_account',{user_id:userId});
+      teamMessage(result.message||'The SIFA login and its staff-access activity entries were permanently deleted.','success');
+      await Promise.all([loadTeamMembers(),loadRemovedStaff(),loadStaffActivity()]);
+    }catch(error){
+      teamMessage(error.message||'The SIFA login could not be permanently deleted.','error');
+    }finally{
+      if(triggerButton){triggerButton.disabled=false;triggerButton.textContent=oldLabel;}
+    }
+  }
+
   async function loadTeamMembers(showRefreshLoading=false){
     if(!isOwner)return;
     const host=$('staffMembersList');if(!host)return;
     const refreshButton=$('staffTeamRefresh');
     if(showRefreshLoading)setRefreshButtonLoading(refreshButton,'Refreshing team…','Refresh team',true);
     host.setAttribute('aria-busy','true');
-    host.replaceChildren(el('p','Loading team members…','small-muted'));
+    host.replaceChildren(el('p','Loading current team…','small-muted'));
     try{
       const result=await api('list_staff_members');
       host.replaceChildren();
       if($('staffTeamMessage')?.classList.contains('error'))teamMessage('Owner access verified. You have full institutional access.');
       const members=Array.isArray(result.items)?result.items:[];
-      $('staffTeamCount').textContent=String(members.filter(m=>!m.is_owner&&m.active).length);
+      const staff=members.filter(member=>!member.is_owner);
+      const activeCount=staff.filter(member=>member.active&&!member.invitation_pending).length;
+      const pendingCount=staff.filter(member=>member.invitation_pending).length;
+      $('staffTeamCount').textContent=String(activeCount);
+      $('staffTeamPending').textContent=String(pendingCount);
       $('staffTeamTotal').textContent=String(members.length);
       const panelCount=$('staffTeamPanelCount');
       if(panelCount)panelCount.textContent=members.length===1?'1 account':members.length+' accounts';
-      if(!members.length){host.append(el('p','No staff accounts have been added yet.','small-muted'));return;}
-      for(const member of members)host.append(renderTeamMember(member));
+      if(!members.length){host.append(el('p','No team accounts are currently registered. Invite a new administrator or staff member to begin.','staff-empty'));}
+      else for(const member of members)host.append(renderTeamMember(member));
+      filterTeamDirectory();
     }catch(error){
-      host.replaceChildren(el('p',error.message||'Unable to load staff accounts.','admin-message error'));
+      host.replaceChildren(el('p',error.message||'Unable to load current team accounts.','admin-message error'));
       teamMessage(error.message||'Unable to refresh team accounts.','error');
     }finally{
       host.removeAttribute('aria-busy');
       if(showRefreshLoading)setRefreshButtonLoading(refreshButton,'Refreshing team…','Refresh team',false);
     }
+  }
+
+  function renderRemovedStaffMember(item){
+    const card=el('article',undefined,'staff-removed-card');
+    const permissions=(item.permissions||[]).map(key=>{
+      const match=staffPermissionDefinitions.find(permission=>permission.key===key);
+      return match?match.label:pretty(key);
+    });
+    const head=el('div',undefined,'staff-removed-card-head');
+    const avatar=el('div',initials(item.full_name||item.email),'staff-member-avatar');
+    if(item.photo_url){
+      const img=document.createElement('img');img.src=item.photo_url;img.alt='';img.loading='lazy';
+      img.onerror=()=>{avatar.textContent=initials(item.full_name||item.email);};
+      avatar.replaceChildren(img);
+    }
+    const identity=el('div');
+    const displayName=item.full_name&&item.full_name.toLowerCase()!==String(item.email||'').toLowerCase()?item.full_name:'Former staff member';
+    identity.append(el('h4',displayName),el('p',item.email||'Email unavailable','staff-removed-email'));
+    head.append(avatar,identity,el('span','Removed from SIFA','staff-removed-badge'));
+    card.append(head);
+    card.append(el('p','Former position: '+(item.position_title||pretty(item.role)||'Staff member')));
+    card.append(el('p','Removed: '+staffDateLabel(item.removed_at)+' · By '+(item.removed_by||'SIFA owner')));
+    card.append(el('p','Responsibilities: '+(permissions.length?permissions.join(', '):'None recorded')));
+    if(item.reason)card.append(el('p','Note: '+item.reason));
+    card.append(el('p','Staff access revoked. The Supabase login still exists until the owner permanently deletes it.'));
+    const actions=el('div',undefined,'staff-removed-actions');
+    const permanentDelete=button('Delete permanently',()=>permanentlyDeleteStaffAccount({...item,status:'removed'},permanentDelete),'btn btn-secondary staff-action-permanent-delete');
+    actions.append(permanentDelete);card.append(actions);
+    record(card,'removed',[item.full_name,item.email,item.position_title,item.role,permissions.join(' '),item.removed_by,item.reason].join(' '));
+    return card;
+  }
+  async function loadRemovedStaff(){
+    if(!isOwner)return;
+    const host=$('removedStaffList');if(!host)return;
+    host.setAttribute('aria-busy','true');
+    host.replaceChildren(el('p','Loading removed accounts…','small-muted'));
+    try{
+      const result=await api('list_removed_staff');
+      const items=Array.isArray(result.items)?result.items:[];
+      host.replaceChildren();
+      $('staffRemovedCount').textContent=String(items.length);
+      const panelCount=$('staffRemovedPanelCount');
+      if(panelCount)panelCount.textContent=items.length===1?'1 removed account':items.length+' removed accounts';
+      if(!items.length)host.append(el('p','No staff accounts have been removed from SIFA.','staff-empty'));
+      else for(const item of items)host.append(renderRemovedStaffMember(item));
+      filterRemovedDirectory();
+    }catch(error){
+      host.replaceChildren(el('p',error.message||'Unable to load the removed accounts archive.','admin-message error'));
+      $('staffRemovedCount').textContent='—';
+      const panelCount=$('staffRemovedPanelCount');if(panelCount)panelCount.textContent='Unavailable';
+    }finally{host.removeAttribute('aria-busy');}
   }
 
   async function loadStaffActivity(){
@@ -183,34 +319,94 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
         staff_access_updated:'Responsibilities updated',
         staff_access_deactivated:'Staff account deactivated',
         staff_access_reactivated:'Staff account reactivated',
-        staff_access_removed:'Staff member removed from team'
+        staff_access_removed:'SIFA staff access removed',
+        staff_account_permanently_deleted:'Staff login permanently deleted'
       };
-      const permissionLabels={
-        admissions:'Admissions',
-        scholarships:'Scholarships',
-        students:'Students',
-        certificates:'Certificates',
-        payments:'Payment approvals',
-        finance:'Finance',
-        classroom:'Classroom'
+      const permissionLabels=Object.fromEntries(staffPermissionDefinitions.map(item=>[item.key,item.label]));
+      const transitionActions=new Set([
+        'staff_invited','staff_invitation_accepted','staff_access_reactivated',
+        'staff_access_deactivated','staff_access_removed','staff_account_permanently_deleted'
+      ]);
+      const laterStatusFor=(item)=>{
+        const itemTime=Date.parse(item.created_at||'');
+        if(!item.user_id||!Number.isFinite(itemTime))return null;
+        return items
+          .filter(candidate=>candidate.user_id===item.user_id&&transitionActions.has(candidate.action)&&Date.parse(candidate.created_at||'')>itemTime)
+          .sort((a,b)=>Date.parse(b.created_at||'')-Date.parse(a.created_at||''))[0]||null;
       };
       for(const item of items){
-        const card=el('article',undefined,'staff-activity-item');
-        const stamp=item.created_at?new Date(item.created_at):null;
-        const dateLabel=stamp&&!Number.isNaN(stamp.getTime())?stamp.toLocaleString():'Date unavailable';
-        const title=el('h3',actionLabels[item.action]||pretty(item.action));
-        const meta=el('div',(item.actor_name||'SIFA owner')+' · '+dateLabel,'staff-activity-meta');
-        const summary=el('p',(item.full_name||item.target_email||'Staff account')+' · '+(item.target_email||'No email')+' · '+(item.position_title||pretty(item.role)||'Staff member'));
+        const card=el('details',undefined,'staff-activity-item');
+        const action=item.action||'';
+        const invited=action==='staff_invited';
+        const removed=action==='staff_access_removed';
+        const accepted=action==='staff_invitation_accepted';
+        const permanentlyDeleted=action==='staff_account_permanently_deleted';
+        const inactive=action==='staff_access_deactivated'||(action!=='staff_invited'&&!accepted&&!removed&&!permanentlyDeleted&&item.active===false);
+        const pending=invited||item.invitation_pending===true;
+        const laterStatus=invited?laterStatusFor(item):null;
+        let statusText=permanentlyDeleted?'Login permanently deleted':removed?'Removed from SIFA':pending?'Awaiting acceptance':inactive?'Inactive':'Active';
+        let statusClass=(permanentlyDeleted||removed)?'is-removed':pending?'is-pending':inactive?'is-inactive':'is-active';
+        if(laterStatus){
+          if(laterStatus.action==='staff_access_removed'){
+            statusText='Removed after invitation';statusClass='is-removed';
+          }else if(laterStatus.action==='staff_invitation_accepted'||laterStatus.action==='staff_access_reactivated'){
+            statusText='Accepted later';statusClass='is-active';
+          }else if(laterStatus.action==='staff_access_deactivated'){
+            statusText='Deactivated later';statusClass='is-inactive';
+          }else if(laterStatus.action==='staff_invited'){
+            statusText='Reinvited later';statusClass='is-pending';
+          }else if(laterStatus.action==='staff_account_permanently_deleted'){
+            statusText='Login permanently deleted';statusClass='is-removed';
+          }
+        }
+        const subjectName=String(item.full_name||'').trim();
+        const targetEmail=String(item.target_email||'').trim();
+        const nameIsEmail=Boolean(subjectName&&targetEmail&&subjectName.toLowerCase()===targetEmail.toLowerCase());
+        const displayName=subjectName&&!nameIsEmail?subjectName:(targetEmail||'Name not recorded');
+        const summary=el('summary',undefined,'staff-activity-summary');
+        const summaryTop=el('div',undefined,'staff-activity-summary-topline');
+        summaryTop.append(el('strong',actionLabels[action]||pretty(action)),el('span',statusText,'staff-activity-status '+statusClass));
+        const summaryBottom=el('div',undefined,'staff-activity-summary-bottom');
+        summaryBottom.append(el('span',displayName,'staff-activity-summary-name'),el('span',staffDateLabel(item.created_at),'staff-activity-summary-date'));
+        summary.append(summaryTop,summaryBottom);
+
+        const expanded=el('div',undefined,'staff-activity-expanded');
+        expanded.append(el('div','Action by: '+(item.actor_name||'SIFA owner')+' · '+staffDateLabel(item.created_at),'staff-activity-meta'));
+        const subject=el('div',undefined,'staff-activity-subject');
+        subject.append(el('strong','Staff member: '+displayName));
+        if(targetEmail&&subjectName&&!nameIsEmail)subject.append(el('p','Email: '+targetEmail));
+        const position=item.position_title||pretty(item.role)||'';
+        if(position)subject.append(el('p','Position / account type: '+position));
         const permissions=(item.permissions||[]).map(key=>permissionLabels[key]||pretty(key));
-        const detail=el('p',[
-          item.invitation_pending?'Invitation pending':item.active===false?'Account inactive':'Account active',
-          permissions.length?'Responsibilities: '+permissions.join(', '):'No responsibilities assigned'
-        ].join(' · '));
-        card.append(title,meta,summary,detail);
-        if(item.reason)card.append(el('p','Note: '+item.reason));
-        record(card,item.invitation_pending?'pending':item.active===false?'inactive':'active',[
-          item.action,item.target_email,item.role,item.position_title,
-          item.actor_name,permissions.join(' '),item.reason
+        let stateDetail=permanentlyDeleted
+          ?'The Supabase login was permanently deleted. This historical activity record remains in SIFA. Student and financial records were checked before deletion.'
+          :removed
+          ?'SIFA staff workspace access was revoked. The login and student records were retained.'
+          :invited?'Invitation email sent. No SIFA staff access is available until the recipient accepts and completes setup.'
+          :accepted?'The recipient accepted the invitation. Assigned SIFA staff access is active.'
+          :inactive?'SIFA staff access is inactive.'
+          :'The assigned SIFA staff responsibilities were updated.';
+        if(laterStatus?.action==='staff_account_permanently_deleted'){
+          stateDetail='This account was later permanently deleted by the SIFA owner. The Supabase login no longer exists; this activity history is retained.';
+        }else if(laterStatus?.action==='staff_access_removed'){
+          stateDetail='This invitation was followed by a later removal of the same person from SIFA staff. See the later activity record for the final access change.';
+        }else if(laterStatus?.action==='staff_invitation_accepted'||laterStatus?.action==='staff_access_reactivated'){
+          stateDetail='The recipient later accepted the invitation and staff access was activated. See the later activity record for the exact change.';
+        }else if(laterStatus?.action==='staff_access_deactivated'){
+          stateDetail='The invitation was followed by activation and a later deactivation of SIFA staff access.';
+        }else if(laterStatus?.action==='staff_invited'){
+          stateDetail='A newer invitation was sent to this same account later. Check the newest invitation record for its current status.';
+        }
+        expanded.append(subject,el('p',stateDetail,'staff-activity-details'));
+        if(permissions.length)expanded.append(el('p','Responsibilities: '+permissions.join(', ')));
+        if(item.reason&&!/^(Staff account removed from the SIFA team by the owner|Staff invitation sent by owner; access remains inactive until acceptance|Staff access changed by owner)$/i.test(item.reason))expanded.append(el('p','Note: '+item.reason));
+        card.append(summary,expanded);
+        card.addEventListener('toggle',()=>{
+          if(!card.open)return;
+          host.querySelectorAll('.staff-activity-item[open]').forEach(other=>{if(other!==card)other.open=false;});
+        });
+        record(card,(permanentlyDeleted||removed)?'removed':pending?'pending':inactive?'inactive':'active',[
+          action,item.full_name,item.target_email,item.role,item.position_title,item.actor_name,permissions.join(' '),item.reason
         ].join(' '));
         host.append(card);
       }
@@ -225,14 +421,15 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
     const card=el('article',undefined,'staff-member-card'+(member.active?'':' is-inactive')+(member.invitation_pending?' is-pending':''));
     const permissionsList=Array.isArray(member.permissions)?member.permissions:[];
     const permissionSearch=permissionsList.join(' ');
-    record(card,member.invitation_pending?'pending':member.active?'active':'inactive',[member.full_name,member.email,member.position_title,member.role,permissionSearch].join(' '));
+    const teamStatus=member.is_owner?'owner':member.invitation_pending?'pending':member.active?'active':'inactive';
+    card.dataset.teamStatus=teamStatus;
+    record(card,teamStatus,[member.full_name,member.email,member.position_title,member.role,permissionSearch].join(' '));
 
     const head=el('div',undefined,'staff-member-head');
     const avatar=el('div',undefined,'staff-member-avatar');
     avatar.textContent=initials(member.full_name);
     if(member.photo_url){
-      const img=document.createElement('img');
-      img.src=member.photo_url;img.alt='';img.loading='lazy';
+      const img=document.createElement('img');img.src=member.photo_url;img.alt='';img.loading='lazy';
       img.onerror=()=>{avatar.textContent=initials(member.full_name);};
       avatar.replaceChildren(img);
     }
@@ -242,7 +439,7 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
       el('span',member.email||''),
       el('small',(member.position_title||pretty(member.role))+' · '+pretty(member.role))
     );
-    const status=el('span',member.is_owner?'Owner':member.invitation_pending?'Pending acceptance':member.active?'Active':'Inactive','staff-member-status'+(member.active?' is-active':member.invitation_pending?' is-pending':''));
+    const status=el('span',member.is_owner?'Owner':member.invitation_pending?'Pending acceptance':member.active?'Active':'Inactive','staff-member-status'+(member.active?' is-active':member.invitation_pending?' is-pending':!member.is_owner?' is-inactive':''));
     head.append(avatar,identity,status);
     card.append(head);
 
@@ -256,28 +453,30 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
       else permissionChips.append(el('span','No responsibilities assigned','staff-permission-chip is-empty'));
     }
     card.append(permissionChips);
-    if(member.invitation_pending){
-      card.append(el('p','Invitation sent. Assigned responsibilities are saved, but SIFA access stays inactive until the recipient confirms the invitation and completes account setup.','staff-member-pending-note'));
-    }
-
+    if(member.invitation_pending)card.append(el('p','Invitation sent. The account remains inactive until the recipient confirms the invitation and completes setup.','staff-member-pending-note'));
     if(member.is_owner){
-      card.append(el('p','Protected owner account. Full access to every institutional workspace; cannot be edited, deactivated or removed here.','small-muted'));
+      card.append(el('p','Protected owner account. Full access to every institutional workspace; editing, deactivation and removal are disabled.','small-muted'));
       return card;
     }
 
-    const details=document.createElement('details');
-    details.className='staff-member-edit';
-    const summary=el('summary','Account settings · Edit profile and responsibilities');
-    details.append(summary);
+    const profilePanel=document.createElement('details');
+    profilePanel.className='staff-member-edit';
+    profilePanel.append(el('summary','Profile details and responsibilities'));
+    const facts=el('div',undefined,'staff-member-profile-facts');
+    const fact=(label,value)=>{const item=el('div',undefined,'staff-profile-fact');item.append(el('small',label),el('strong',value||'Not provided'));return item;};
+    facts.append(
+      fact('Email address',member.email),
+      fact('Position',member.position_title||pretty(member.role)),
+      fact('Account type',pretty(member.role)),
+      fact('Account status',member.invitation_pending?'Pending acceptance':member.active?'Active':'Inactive'),
+      fact('Added to team',staffDateLabel(member.created_at))
+    );
+    profilePanel.append(facts);
 
-    const form=document.createElement('form');
-    form.className='staff-member-form';
-    const nameInput=document.createElement('input');
-    nameInput.name='full_name';nameInput.value=member.full_name||'';nameInput.required=true;nameInput.maxLength=160;
-    const titleInput=document.createElement('input');
-    titleInput.name='position_title';titleInput.value=member.position_title||'';titleInput.maxLength=120;titleInput.placeholder='e.g. Admissions Coordinator';
-    const emailInput=document.createElement('input');
-    emailInput.type='email';emailInput.value=member.email||'';emailInput.readOnly=true;
+    const form=document.createElement('form');form.className='staff-member-form';
+    const nameInput=document.createElement('input');nameInput.name='full_name';nameInput.value=member.full_name||'';nameInput.required=true;nameInput.maxLength=160;
+    const titleInput=document.createElement('input');titleInput.name='position_title';titleInput.value=member.position_title||'';titleInput.maxLength=120;titleInput.placeholder='e.g. Admissions Coordinator';
+    const emailInput=document.createElement('input');emailInput.type='email';emailInput.value=member.email||'';emailInput.readOnly=true;
     form.append(
       teamField('Full name',nameInput),
       teamField('Position title',titleInput),
@@ -286,60 +485,55 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
       teamField('Account type',roleSelect(member.role)),
       permissionPicker(permissionsList)
     );
+    const save=el('button','Save profile and responsibilities','btn btn-primary');save.type='submit';
+    const saveActions=el('div',undefined,'staff-member-actions');saveActions.append(save);form.append(saveActions);
+    profilePanel.append(form);
 
-    const actions=el('div',undefined,'staff-member-actions');
-    const save=el('button','Save changes','btn btn-primary');save.type='submit';
-    const toggle=el('button',member.active?'Deactivate account':'Reactivate account','btn btn-secondary');
-    toggle.type='button';toggle.classList.add(member.active?'is-danger':'is-positive');
-    if(member.invitation_pending){toggle.disabled=true;toggle.textContent='Awaiting acceptance';toggle.title='The recipient must accept the invitation before access can be activated.';}
-    const remove=el('button','Remove from team','btn btn-secondary is-danger');
-    remove.type='button';
-    actions.append(save,toggle,remove);
-    form.append(actions);
-    details.append(form);
-    card.append(details);
+    const quickActions=el('div',undefined,'staff-member-quick-actions');
+    const view=button('View details',()=>{
+      profilePanel.open=!profilePanel.open;
+      view.textContent=profilePanel.open?'Hide details':'View details';
+      if(profilePanel.open)profilePanel.scrollIntoView({block:'nearest',behavior:'smooth'});
+    });
+    const edit=button('Edit profile',()=>{
+      profilePanel.open=true;view.textContent='Hide details';
+      profilePanel.scrollIntoView({block:'nearest',behavior:'smooth'});
+      nameInput.focus({preventScroll:true});
+    },'btn btn-secondary staff-action-edit');
+    const toggle=button(member.active?'Deactivate':'Reactivate',()=>{},'btn btn-secondary '+(member.active?'is-danger':'is-positive'));
+    const remove=button('Remove from SIFA',()=>{},'btn btn-secondary staff-action-remove');
+    const permanentDelete=button('Delete permanently',()=>permanentlyDeleteStaffAccount(member,permanentDelete),'btn btn-secondary staff-action-permanent-delete');
+    if(member.invitation_pending){toggle.disabled=true;toggle.textContent='Pending acceptance';toggle.title='The recipient must accept the invitation before staff access can be activated.';}
+    quickActions.append(view,edit,toggle,remove,permanentDelete);
+    card.append(quickActions,profilePanel);
 
     form.addEventListener('submit',async event=>{
-      event.preventDefault();
-      if(!form.reportValidity())return;
+      event.preventDefault();if(!form.reportValidity())return;
       const permissions=[...form.querySelectorAll('input[name="permissions"]:checked')].map(input=>input.value);
-      if(member.active&&!permissions.length){
-        teamMessage('An active staff account must have at least one responsibility. Deactivate the account if you want to remove all access.','error');
-        return;
-      }
-      save.disabled=true;save.textContent='Saving…';
+      if(member.active&&!permissions.length){teamMessage('An active staff account must have at least one responsibility. Deactivate the account if you want to remove all access.','error');return;}
+      save.disabled=true;save.textContent='Saving changes…';
       try{
         const response=await api('save_staff_member',{
           user_id:member.user_id,email:member.email,full_name:nameInput.value.trim(),
           position_title:titleInput.value.trim(),role:form.elements.role.value,
           permissions,active:member.active
         });
-        teamMessage(response.message||'Staff account settings updated.','success');
-        await loadTeamMembers();
-      }catch(error){
-        teamMessage(error.message||'Could not save staff settings.','error');
-      }finally{
-        save.disabled=false;save.textContent='Save changes';
-      }
+        teamMessage(response.message||'Staff profile and responsibilities updated successfully.','success');
+        await Promise.all([loadTeamMembers(),loadStaffActivity()]);
+      }catch(error){teamMessage(error.message||'Could not save staff profile.','error');}
+      finally{save.disabled=false;save.textContent='Save profile and responsibilities';}
     });
 
     toggle.addEventListener('click',async()=>{
       const nextActive=!member.active;
       const selectedPermissions=[...form.querySelectorAll('input[name="permissions"]:checked')].map(input=>input.value);
-      if(nextActive&&!selectedPermissions.length){
-        teamMessage('Assign at least one responsibility before reactivating this account.','error');
-        return;
-      }
+      if(nextActive&&!selectedPermissions.length){teamMessage('Assign at least one responsibility before reactivating this account.','error');return;}
       const memberName=member.full_name||member.email;
       const confirmation=await workflowDialog(
         nextActive?'Reactivate staff account':'Deactivate staff account',
-        nextActive
-          ?'This will restore the staff member’s SIFA access using the responsibilities currently selected below.'
-          :'This will immediately block the staff member from all assigned SIFA workspaces. Their account and records will remain in place.',
+        nextActive?'This will restore the staff member’s SIFA access using the responsibilities currently assigned below.':'This will immediately block the staff member from all assigned SIFA workspaces. Their login and institutional records will remain in place.',
         memberName+'\n'+member.email+'\n\nResponsibilities: '+(selectedPermissions.length?selectedPermissions.map(pretty).join(', '):'None'),
-        [],
-        nextActive?'#16834c':'#b42318',
-        nextActive?'Reactivate account':'Deactivate account',
+        [],nextActive?'#16834c':'#b42318',nextActive?'Reactivate account':'Deactivate account',
         nextActive?'I confirm that this staff member should regain SIFA access.':'I understand that this staff member will immediately lose SIFA staff access.'
       );
       if(!confirmation)return;
@@ -350,39 +544,30 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
           position_title:titleInput.value.trim(),role:form.elements.role.value,
           permissions:selectedPermissions,active:nextActive
         });
-        teamMessage(response.message||'Staff account status updated.','success');
-        await loadTeamMembers();
-      }catch(error){
-        teamMessage(error.message||'Could not update staff account.','error');
-      }finally{
-        toggle.disabled=false;
-        toggle.textContent=member.active?'Deactivate account':'Reactivate account';
-      }
+        teamMessage(response.message||'Staff account status updated successfully.','success');
+        await Promise.all([loadTeamMembers(),loadStaffActivity()]);
+      }catch(error){teamMessage(error.message||'Could not update staff account status.','error');}
+      finally{toggle.disabled=false;toggle.textContent=member.active?'Deactivate':'Reactivate';}
     });
 
     remove.addEventListener('click',async()=>{
       const confirmed=await workflowDialog(
         'Remove staff member from SIFA',
-        'This will permanently remove this person’s SIFA staff role and revoke all staff workspace access.',
+        'This removes the person from the current team and immediately revokes all SIFA staff workspace access. Their removal record will be retained in the Removed accounts archive.',
         (member.full_name||member.email)+'\n'+member.email+'\n\nTheir Supabase login and any student records will remain unchanged.',
-        [],
-        '#b42318',
-        'Remove from team',
-        'I understand that SIFA staff access will be revoked and cannot be restored without a new assignment.'
+        [],'#b42318','Remove from SIFA',
+        'I understand that this person will lose SIFA staff access and will appear in the Removed accounts archive.'
       );
       if(!confirmed)return;
-      save.disabled=true;toggle.disabled=true;remove.disabled=true;remove.textContent='Removing…';
+      view.disabled=true;edit.disabled=true;toggle.disabled=true;remove.disabled=true;remove.textContent='Removing…';
       try{
         const response=await api('remove_staff_member',{user_id:member.user_id});
-        teamMessage(response.message||'Staff member removed from the SIFA team.','success');
-        await loadTeamMembers();
-      }catch(error){
-        teamMessage(error.message||'Could not remove this staff member.','error');
-      }finally{
-        save.disabled=false;toggle.disabled=false;remove.disabled=false;remove.textContent='Remove from team';
-      }
+        teamMessage(response.message||'Staff access has been revoked. The account is now in the Removed accounts archive.','success');
+        await Promise.all([loadTeamMembers(),loadRemovedStaff(),loadStaffActivity()]);
+        const removedPanel=$('staffRemovedPanel');if(removedPanel)removedPanel.open=true;
+      }catch(error){teamMessage(error.message||'Could not remove this staff member.','error');}
+      finally{view.disabled=false;edit.disabled=false;toggle.disabled=Boolean(member.invitation_pending);remove.disabled=false;remove.textContent='Remove from SIFA';}
     });
-
     return card;
   }
 
@@ -403,11 +588,11 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
         role:String(form.get('role')||'coordinator'),
         permissions,active:true
       });
-      teamMessage(result.message||'Staff account saved.','success');
+      teamMessage(result.message||'Secure staff invitation created. The account remains pending until acceptance.','success');
       staffInviteForm.reset();
       const invitePanel=staffInviteForm.closest('details');if(invitePanel)invitePanel.open=false;
-      await loadTeamMembers();
-      const accountsPanel=document.querySelector('.staff-team-accounts-panel');if(accountsPanel)accountsPanel.open=true;
+      await Promise.all([loadTeamMembers(),loadRemovedStaff(),loadStaffActivity()]);
+      const accountsPanel=$('staffMembersList')?.closest('.staff-directory-section');if(accountsPanel)accountsPanel.scrollIntoView({block:'start',behavior:'smooth'});
     }catch(error){teamMessage(error.message||'Invitation failed. Check the email and try again.','error');}
     finally{button.disabled=false;button.textContent='Send invitation';}
   });
@@ -419,9 +604,37 @@ const hasPermission = permission => isOwner || currentPermissions.includes(permi
     try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     window.setTimeout(()=>window.location.reload(),80);
   });
+  $('staffTeamSearch')?.addEventListener('input',filterTeamDirectory);
+  $('staffTeamStatus')?.addEventListener('change',filterTeamDirectory);
+  $('staffRemovedSearch')?.addEventListener('input',filterRemovedDirectory);
+  $('staffTeamActiveStat')?.addEventListener('click',()=>focusCurrentTeam('active'));
+  $('staffTeamPendingStat')?.addEventListener('click',()=>focusCurrentTeam('pending'));
+  $('staffTeamTotalStat')?.addEventListener('click',()=>focusCurrentTeam('all'));
+  $('staffRemovedStat')?.addEventListener('click',focusRemovedAccounts);
   $('staffTeamRefresh')?.addEventListener('click',()=>{
-    document.querySelectorAll('.staff-team-accounts-panel,.staff-invite-panel,.staff-member-edit').forEach(panel=>panel.open=false);
-    void loadTeamMembers(true);
+    document.querySelectorAll('.staff-invite-panel,.staff-member-edit,.staff-removed-accounts-panel').forEach(panel=>panel.open=false);
+    void Promise.all([loadTeamMembers(true),loadRemovedStaff()]);
+  });
+  $('staffForgotPassword')?.addEventListener('click',async()=>{
+    const button=$('staffForgotPassword');
+    const email=String($('loginForm')?.elements?.email?.value||'').trim().toLowerCase();
+    if(!email){msg('Enter the invited staff email address above first, then choose Set or reset password.','error');$('loginForm')?.elements?.email?.focus();return;}
+    if(button?.disabled)return;
+    if(button){button.disabled=true;button.textContent='Sending secure email…';}
+    try{
+      const redirectTo=new URL('student-portal.html',location.href).href;
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error)throw error;
+      msg('If a SIFA account exists for this email, password setup instructions have been sent. Open the email link, set your password on the SIFA Student Portal, then return here to sign in.','success');
+    }catch(error){msg(error.message||'The password setup email could not be sent. Please try again.','error');}
+    finally{if(button){button.disabled=false;button.textContent='Set or reset password';}}
+  });
+  $('staffActivityNav')?.addEventListener('click',()=>{
+    const panel=$('admin-activity');if(panel)panel.open=true;
+  });
+  $('admin-activity')?.addEventListener('toggle',()=>{
+    const panel=$('admin-activity');const label=$('staffActivityToggleLabel');
+    if(label&&panel)label.textContent=panel.open?'Hide activity':'View activity';
   });
   $('staffActivityRefresh')?.addEventListener('click',async()=>{
     const refreshButton=$('staffActivityRefresh');
@@ -884,7 +1097,7 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
        if(isOwner)teamMessage('Owner access verified. You have full institutional access.');
        setQuoteAccess(hasPermission('payments'));
        void window.SIFAStaffPhoto?.(sb, session.user.id, $('staffAvatar'));
-     }catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');if(e.sifaSessionEnded)msg('');else msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=hasPermission('admissions'),canFinance=hasPermission('finance'),canScholar=hasPermission('scholarships'),canCert=hasPermission('certificates'),canPayments=hasPermission('payments'),canClassroom=hasPermission('classroom'),canEnroll=hasPermission('students')||canFinance||canCert;const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('admin-enrollments').querySelector('h2').textContent=(!hasPermission('students')&&!canFinance&&canCert)?'Completed students for certificates':'Enrollments and monthly invoices';$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!canClassroom);$('admin-team').classList.toggle('hidden',!isOwner);$('admin-activity').classList.toggle('hidden',!isOwner);$('teamAccessGroup').classList.toggle('hidden',!isOwner);$('teamAccessNav').classList.toggle('hidden',!isOwner);$('staffActivityNav').classList.toggle('hidden',!isOwner);$('staffNoAccess').classList.toggle('hidden',canApps||canFinance||canEnroll||canScholar||canCert||canPayments||canClassroom||isOwner);for(const a of document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));for(const group of document.querySelectorAll('.staff-nav-group'))group.classList.toggle('hidden',!group.querySelector('.staff-nav-links a[href^="#admin-"]:not(.hidden)'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]:not(.hidden)')];resetWorkspaceSelection();$('staffSearch').disabled=true;$('staffStatus').disabled=true;$('staffRefresh').disabled=true;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());if(isOwner){jobs.push(loadTeamMembers());jobs.push(loadStaffActivity());}await Promise.all(jobs);if(currentRole&&session){const failed=Object.keys(loadedCounts).filter(k=>loadedCounts[k]===null);if(failed.length)msg('Some sections could not load: '+failed.map(k=>sectionLabels[k]).join(', ')+'. Select the section to retry.');}}
+     }catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');if(e.sifaSessionEnded)msg('');else msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=hasPermission('admissions'),canFinance=hasPermission('finance'),canScholar=hasPermission('scholarships'),canCert=hasPermission('certificates'),canPayments=hasPermission('payments'),canClassroom=hasPermission('classroom'),canEnroll=hasPermission('students')||canFinance||canCert;const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('admin-enrollments').querySelector('h2').textContent=(!hasPermission('students')&&!canFinance&&canCert)?'Completed students for certificates':'Enrollments and monthly invoices';$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!canClassroom);$('admin-team').classList.toggle('hidden',!isOwner);$('admin-activity').classList.toggle('hidden',!isOwner);$('teamAccessGroup').classList.toggle('hidden',!isOwner);$('teamAccessNav').classList.toggle('hidden',!isOwner);$('staffActivityNav').classList.toggle('hidden',!isOwner);$('staffNoAccess').classList.toggle('hidden',canApps||canFinance||canEnroll||canScholar||canCert||canPayments||canClassroom||isOwner);for(const a of document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));for(const group of document.querySelectorAll('.staff-nav-group'))group.classList.toggle('hidden',!group.querySelector('.staff-nav-links a[href^="#admin-"]:not(.hidden)'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]:not(.hidden)')];resetWorkspaceSelection();$('staffSearch').disabled=true;$('staffStatus').disabled=true;$('staffRefresh').disabled=true;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());if(isOwner){jobs.push(loadTeamMembers());jobs.push(loadRemovedStaff());jobs.push(loadStaffActivity());}await Promise.all(jobs);if(currentRole&&session){const failed=Object.keys(loadedCounts).filter(k=>loadedCounts[k]===null);if(failed.length)msg('Some sections could not load: '+failed.map(k=>sectionLabels[k]).join(', ')+'. Select the section to retry.');}}
  // SIFA authentication loading feedback (UI only).
   let sifaAuthPending = false;
   function sifaAuthLoading(label, handler, onFailure) {

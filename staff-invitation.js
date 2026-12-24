@@ -63,6 +63,7 @@
     form.hidden = true;
     acceptButton.hidden = true;
     $('inviteContinue').hidden = false;
+    $('invitePasswordHelp').hidden = false;
     setStatus(message || 'Your SIFA staff invitation has been accepted. Your assigned access is now active.', 'success');
   }
 
@@ -85,6 +86,9 @@
       }
 
       const invitation = await getInvitationStatusWithRetry();
+      $('inviteIntro').textContent = invitation.requires_password === true
+        ? 'Confirm your invitation and create a password to access your assigned SIFA workspace.'
+        : 'Review your assigned responsibilities and accept the invitation. If you need a password, you can securely set one from the Staff Console after acceptance.';
       invitedUserId = userData.user.id;
       $('inviteIdentity').hidden = false;
       $('inviteIdentity').textContent = `${userData.user.email || 'Staff account'} · ${String(invitation.position_title || invitation.role || 'Staff member')} · ${String(invitation.role || 'staff').replaceAll('_', ' ')}`;
