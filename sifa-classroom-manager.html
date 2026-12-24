@@ -122,7 +122,88 @@ body.sifa-workspace{background:linear-gradient(135deg,#e9f1f8,#f4f9f6 65%,#e9f3e
 .sifa-delete-body{padding:22px 24px}.sifa-delete-body p{margin:0 0 12px;line-height:1.55;overflow-wrap:anywhere}.sifa-delete-body .sifa-delete-name{font-weight:750;font-size:18px;margin-bottom:4px}.sifa-delete-body .sifa-delete-program{color:#546b80;font-size:13px}.sifa-delete-body .sifa-delete-warning{background:#fff5f3;color:#92352e;border-left:3px solid #b74c42;border-radius:6px;padding:10px 12px;font-weight:650;margin-bottom:0}
 .sifa-delete-footer{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:16px 24px 22px;border-top:1px solid #e1e9ef;background:#f7fafb}.sifa-delete-footer button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:10px 16px;border-radius:9px;cursor:pointer}.sifa-delete-cancel{color:#0b3158;background:#fff;border:1px solid #b9cbd9}.sifa-delete-confirm{color:#fff;background:#a43b35;border:1px solid #a43b35}.sifa-delete-footer button:focus-visible{outline:3px solid #16834c;outline-offset:3px}.sifa-delete-footer button:hover{filter:brightness(.95)}
 @media(max-width:480px){.sifa-delete-header,.sifa-delete-body{padding:18px}.sifa-delete-footer{padding:14px 18px}.sifa-delete-footer button{flex:1 1 auto}}
-</style></head><body class="sifa-workspace"><header><div class="container nav"><a class="brand" href="index.html"><img src="assets/sifa-logo.png" alt="SIFA logo"><span>SIFA Global Institute<small>Classroom materials manager</small></span></a>
+</style>
+<style id="sifa-classroom-mobile-toolbar-fix">
+/* Prevent the staff identity block from collapsing beside its action buttons. */
+.sifa-workspace .cm-staff-toolbar .cm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sifa-workspace .cm-staff-toolbar .cm-profile {
+  flex: 1 1 260px;
+  width: auto;
+  min-width: 220px !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.sifa-workspace .cm-staff-toolbar .cm-profile > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sifa-workspace .cm-staff-toolbar #cmIdentity {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.sifa-workspace .cm-staff-toolbar #cmStaffRole,
+.sifa-workspace .cm-staff-toolbar #cmStaffEmail {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sifa-workspace .cm-staff-toolbar .cm-actions > .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  text-align: center;
+}
+.sifa-workspace .cm-staff-toolbar > .cm-small {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .sifa-workspace .cm-staff-toolbar .cm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+  }
+  .sifa-workspace .cm-staff-toolbar .cm-profile {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0 !important;
+    flex: none;
+  }
+  .sifa-workspace .cm-staff-toolbar .cm-actions > .btn {
+    display: inline-flex;
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .sifa-workspace .cm-staff-toolbar .cm-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sifa-workspace .cm-staff-toolbar .cm-profile {
+    grid-column: 1;
+  }
+  .sifa-workspace .cm-staff-toolbar .cm-actions > .btn {
+    width: 100%;
+  }
+}
+</style>
+
+</head><body class="sifa-workspace"><header><div class="container nav"><a class="brand" href="index.html"><img src="assets/sifa-logo.png" alt="SIFA logo"><span>SIFA Global Institute<small>Classroom materials manager</small></span></a>
 
 </div></header><main><section class="page-hero"><div class="container"><span class="eyebrow">Restricted staff area</span><h1>Classroom Materials Manager</h1><p>Publish recorded lessons, documents, practice files, live meeting links and private admission notices. Each resource is restricted to its intended audience.</p></div></section><section><div class="container cm"><div class="sifa-workspace-return" role="group" aria-label="Workspace navigation"><span class="sifa-workspace-label">Classroom management</span><div class="sifa-workspace-links">
   <a href="sifa-admin.html" class="btn btn-secondary">
