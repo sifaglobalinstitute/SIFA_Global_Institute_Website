@@ -9,12 +9,17 @@ const sb = window.supabase.createClient(
 );
 let session = null;
 let currentRole = "";
+let isOwner = false;
+let currentPermissions = [];
+const OWNER_EMAIL = "sifaglobalinstitute12@gmail.com";
+const ACCESS_MODEL_VERSION = 2;
+const hasPermission = permission => isOwner || currentPermissions.includes(permission);
 
  // Session recovery: only retry the read-only identity check, never a write.
  let recoveryInFlight=null;
  const sessionReturnMessage='Please sign in to continue.';
  function sessionFailure(){const e=new Error(sessionReturnMessage);e.sifaSessionEnded=true;return e;}
- function showSignedOut(){window.SIFAClearStaffPhoto?.($('staffAvatar'));$('console').classList.add('hidden');$('loginCard').classList.remove('hidden');currentRole='';session=null;setQuoteAccess(false);loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id).replaceChildren();$('staffWelcome').textContent='Staff Administration Portal'; msg('');}
+ function showSignedOut(){window.SIFAClearStaffPhoto?.($('staffAvatar'));$('console').classList.add('hidden');$('loginCard').classList.remove('hidden');currentRole='';isOwner=false;currentPermissions=[];session=null;$('admin-team')?.classList.add('hidden');$('admin-activity')?.classList.add('hidden');$('teamAccessGroup')?.classList.add('hidden');$('teamAccessNav')?.classList.add('hidden');$('staffActivityNav')?.classList.add('hidden');setQuoteAccess(false);loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id)?.replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';$('staffHeroEyebrow').textContent='SECURE STAFF WORKSPACE';$('staffHeroDescription').textContent='Secure access to SIFA institutional operations.';msg('');}
  async function endRejectedSession(userId){
    const {data}=await sb.auth.getSession();
    if(data.session && data.session.user.id!==userId)return;
@@ -57,7 +62,7 @@ let currentRole = "";
      add('p',description);if(context)add('p',context).style.cssText='background:#f1f5f9;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere';
      const inputs={};
      for(const f of fields){const label=add('label',f.label);label.style.cssText='display:block;margin:12px 0;font-weight:600';const input=document.createElement(f.type==='textarea'?'textarea':'input');if(f.type!=='textarea')input.type=f.type||'text';input.required=true;if(f.minLength)input.minLength=f.minLength;if(f.value)input.value=f.value;input.style.cssText='display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #cbd5e1;border-radius:8px';label.append(input);inputs[f.key]=input;}
-     if(acknowledgement){const label=add('label','');const check=document.createElement('input');check.type='checkbox';check.required=true;label.append(check,document.createTextNode(' '+acknowledgement));label.style.display='block';}
+     if(acknowledgement){const label=add('label','');const check=document.createElement('input');check.type='checkbox';check.required=true;check.style.cssText='display:inline-block;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:2px 0 0;vertical-align:middle';label.append(check,document.createTextNode(' '+acknowledgement));label.style.cssText='display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-weight:600';}
      const controls=add('div','');controls.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px';
      controls.append(button('Cancel',()=>d.close('cancel')));const ok=add('button',action,controls);ok.type='submit';ok.className='btn';ok.style.cssText=`background:${tone};color:white;border:1px solid ${tone};font-weight:700`;
      let result=null;form.addEventListener('submit',e=>{e.preventDefault();const values={};for(const f of fields){const v=inputs[f.key].value.trim();if(!v||v.length<(f.minLength||1)){inputs[f.key].setCustomValidity('Please enter a valid value.');inputs[f.key].reportValidity();inputs[f.key].setCustomValidity('');return;}if(f.type==='datetime-local'&&(!Number.isFinite(new Date(v).getTime())||new Date(v).getTime()<=Date.now())){inputs[f.key].setCustomValidity('Choose a future expiry date and time.');inputs[f.key].reportValidity();inputs[f.key].setCustomValidity('');return;}values[f.key]=f.type==='datetime-local'?new Date(v).toISOString():v;}result=values;d.close('confirm');});
@@ -70,10 +75,366 @@ let currentRole = "";
  function fields(obj){const grid=el('div',undefined,'staff-fields');for(const [k,v] of Object.entries(obj||{})){if(v===null||v===undefined||v==='')continue;const f=el('div',undefined,'staff-field');f.append(el('small',pretty(k)));if(typeof v==='object'&&!Array.isArray(v))f.append(fields(v));else f.append(el('span',Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(', '):String(v)));grid.append(f);}return grid;}
  function record(card,status,search){card.dataset.status=String(status||'').toLowerCase().replaceAll(' ','_');card.dataset.search=String(search||'').toLowerCase();return card;}
  function fold(title,child){const d=el('details',undefined,'staff-record');d.append(el('summary',title),child);return d;}
- const sectionMap={applications:'refreshApps',scholarships:'refreshScholarships',enrollments:'refreshEnrollments',certificates:'refreshCertificates',receipts:'refreshReceipts'};
- let activeSection='applications';let loadedCounts={};
- const statusOptions={applications:['submitted','under_review','needs_information','accepted','rejected','withdrawn'],scholarships:['pending','approved','rejected'],enrollments:['pending_payment','active','suspended','completed','cancelled'],receipts:['pending_review','approved','rejected'],certificates:[]};
- const sectionLabels={applications:'Applications',scholarships:'Scholarships',enrollments:'Enrollments',certificates:'Certificates',receipts:'Receipts'};
+
+  const staffPermissionDefinitions=[
+    {key:'admissions',label:'Admissions',description:'Applications, applicant documents and decisions'},
+    {key:'scholarships',label:'Scholarships',description:'Scholarship requests and decisions'},
+    {key:'students',label:'Students',description:'Enrollments, student status and classroom access'},
+    {key:'certificates',label:'Certificates',description:'Certificate records, issue and revoke'},
+    {key:'payments',label:'Payment approvals',description:'Payment quote approvals'},
+    {key:'finance',label:'Finance',description:'Receipts, payment reviews and invoices'},
+    {key:'classroom',label:'Classroom',description:'Course materials and learning resources'}
+  ];
+  const staffRoleOptions=[
+    ['administrator','Administrator'],['coordinator','Coordinator'],
+    ['finance_reviewer','Finance reviewer'],['instructor','Instructor']
+  ];
+  function teamMessage(text,type=''){
+    const node=$('staffTeamMessage');if(!node)return;
+    node.textContent=text;node.className='admin-message'+(type?' '+type:'');
+  }
+  function permissionPicker(selected=[],name='permissions'){
+    const fieldset=el('fieldset',undefined,'staff-permission-picker');
+    const legend=el('legend','Responsibilities');fieldset.append(legend);
+    const grid=el('div',undefined,'staff-permission-grid');
+    for(const permission of staffPermissionDefinitions){
+      const label=el('label',undefined,'staff-permission-option');
+      const input=document.createElement('input');input.type='checkbox';input.name=name;input.value=permission.key;input.checked=selected.includes(permission.key);
+      const copy=el('span',undefined,'staff-permission-copy');copy.append(el('strong',permission.label),el('small',permission.description));
+      label.append(input,copy);grid.append(label);
+    }
+    fieldset.append(grid);return fieldset;
+  }
+  function roleSelect(value){
+    const select=document.createElement('select');select.name='role';select.required=true;
+    for(const [key,label] of staffRoleOptions)select.add(new Option(label,key));
+    select.value=value||'coordinator';return select;
+  }
+  function teamField(labelText,input){
+    const label=el('label',labelText,'staff-team-field');label.append(input);return label;
+  }
+  function initials(name){
+    return String(name||'S').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'S';
+  }
+  function collapseWorkspaceAccordions(){
+    document.querySelectorAll('.staff-nav-group,.staff-team-accounts-panel,.staff-invite-panel,.staff-member-edit,[data-sifa-receipt-group],[data-program],[data-enrollment-id]').forEach(panel=>{panel.open=false;});
+  }
+  function resetAllAccordions(){
+    document.querySelectorAll('details').forEach(panel=>{panel.open=false;});
+  }
+  function setRefreshButtonLoading(button,loadingText,idleText,busy){
+    if(!button)return;
+    button.disabled=Boolean(busy);
+    button.setAttribute('aria-busy',String(Boolean(busy)));
+    if(busy){
+      const spinner=document.createElement('span');
+      spinner.className='staff-refresh-spinner';
+      spinner.setAttribute('aria-hidden','true');
+      button.replaceChildren(spinner,document.createTextNode(loadingText));
+    }else{
+      button.textContent=idleText;
+      button.removeAttribute('aria-busy');
+    }
+  }
+  async function loadTeamMembers(showRefreshLoading=false){
+    if(!isOwner)return;
+    const host=$('staffMembersList');if(!host)return;
+    const refreshButton=$('staffTeamRefresh');
+    if(showRefreshLoading)setRefreshButtonLoading(refreshButton,'Refreshing team…','Refresh team',true);
+    host.setAttribute('aria-busy','true');
+    host.replaceChildren(el('p','Loading team members…','small-muted'));
+    try{
+      const result=await api('list_staff_members');
+      host.replaceChildren();
+      if($('staffTeamMessage')?.classList.contains('error'))teamMessage('Owner access verified. You have full institutional access.');
+      const members=Array.isArray(result.items)?result.items:[];
+      $('staffTeamCount').textContent=String(members.filter(m=>!m.is_owner&&m.active).length);
+      $('staffTeamTotal').textContent=String(members.length);
+      const panelCount=$('staffTeamPanelCount');
+      if(panelCount)panelCount.textContent=members.length===1?'1 account':members.length+' accounts';
+      if(!members.length){host.append(el('p','No staff accounts have been added yet.','small-muted'));return;}
+      for(const member of members)host.append(renderTeamMember(member));
+    }catch(error){
+      host.replaceChildren(el('p',error.message||'Unable to load staff accounts.','admin-message error'));
+      teamMessage(error.message||'Unable to refresh team accounts.','error');
+    }finally{
+      host.removeAttribute('aria-busy');
+      if(showRefreshLoading)setRefreshButtonLoading(refreshButton,'Refreshing team…','Refresh team',false);
+    }
+  }
+
+  async function loadStaffActivity(){
+    if(!isOwner)return;
+    const host=$('activity');
+    if(!host)return;
+    host.replaceChildren(el('p','Loading staff access activity…','small-muted'));
+    try{
+      const result=await api('list_staff_activity');
+      const items=Array.isArray(result.items)?result.items:[];
+      host.replaceChildren();
+      if(!items.length){
+        host.append(el('p','No staff access changes have been recorded yet.','staff-empty'));
+        count('activity',0);
+        return;
+      }
+      const actionLabels={
+        staff_invited:'Staff invitation sent',
+        staff_invitation_accepted:'Staff invitation accepted',
+        staff_access_updated:'Responsibilities updated',
+        staff_access_deactivated:'Staff account deactivated',
+        staff_access_reactivated:'Staff account reactivated',
+        staff_access_removed:'Staff member removed from team'
+      };
+      const permissionLabels={
+        admissions:'Admissions',
+        scholarships:'Scholarships',
+        students:'Students',
+        certificates:'Certificates',
+        payments:'Payment approvals',
+        finance:'Finance',
+        classroom:'Classroom'
+      };
+      for(const item of items){
+        const card=el('article',undefined,'staff-activity-item');
+        const stamp=item.created_at?new Date(item.created_at):null;
+        const dateLabel=stamp&&!Number.isNaN(stamp.getTime())?stamp.toLocaleString():'Date unavailable';
+        const title=el('h3',actionLabels[item.action]||pretty(item.action));
+        const meta=el('div',(item.actor_name||'SIFA owner')+' · '+dateLabel,'staff-activity-meta');
+        const summary=el('p',(item.full_name||item.target_email||'Staff account')+' · '+(item.target_email||'No email')+' · '+(item.position_title||pretty(item.role)||'Staff member'));
+        const permissions=(item.permissions||[]).map(key=>permissionLabels[key]||pretty(key));
+        const detail=el('p',[
+          item.invitation_pending?'Invitation pending':item.active===false?'Account inactive':'Account active',
+          permissions.length?'Responsibilities: '+permissions.join(', '):'No responsibilities assigned'
+        ].join(' · '));
+        card.append(title,meta,summary,detail);
+        if(item.reason)card.append(el('p','Note: '+item.reason));
+        record(card,item.invitation_pending?'pending':item.active===false?'inactive':'active',[
+          item.action,item.target_email,item.role,item.position_title,
+          item.actor_name,permissions.join(' '),item.reason
+        ].join(' '));
+        host.append(card);
+      }
+      count('activity',items.length);
+    }catch(error){
+      host.replaceChildren(el('p',error.message||'Unable to load staff access activity.','admin-message error'));
+      count('activity',null);
+    }
+  }
+
+  function renderTeamMember(member){
+    const card=el('article',undefined,'staff-member-card'+(member.active?'':' is-inactive')+(member.invitation_pending?' is-pending':''));
+    const permissionsList=Array.isArray(member.permissions)?member.permissions:[];
+    const permissionSearch=permissionsList.join(' ');
+    record(card,member.invitation_pending?'pending':member.active?'active':'inactive',[member.full_name,member.email,member.position_title,member.role,permissionSearch].join(' '));
+
+    const head=el('div',undefined,'staff-member-head');
+    const avatar=el('div',undefined,'staff-member-avatar');
+    avatar.textContent=initials(member.full_name);
+    if(member.photo_url){
+      const img=document.createElement('img');
+      img.src=member.photo_url;img.alt='';img.loading='lazy';
+      img.onerror=()=>{avatar.textContent=initials(member.full_name);};
+      avatar.replaceChildren(img);
+    }
+    const identity=el('div',undefined,'staff-member-identity');
+    identity.append(
+      el('strong',member.full_name||'Name not set'),
+      el('span',member.email||''),
+      el('small',(member.position_title||pretty(member.role))+' · '+pretty(member.role))
+    );
+    const status=el('span',member.is_owner?'Owner':member.invitation_pending?'Pending acceptance':member.active?'Active':'Inactive','staff-member-status'+(member.active?' is-active':member.invitation_pending?' is-pending':''));
+    head.append(avatar,identity,status);
+    card.append(head);
+
+    const permissionChips=el('div',undefined,'staff-member-permissions');
+    if(member.is_owner){
+      permissionChips.append(el('span','Full institutional access','staff-permission-chip is-owner'));
+    }else{
+      const permissionLabels=Object.fromEntries(staffPermissionDefinitions.map(item=>[item.key,item.label]));
+      const assigned=permissionsList.map(key=>permissionLabels[key]||pretty(key));
+      if(assigned.length)for(const label of assigned)permissionChips.append(el('span',label,'staff-permission-chip'));
+      else permissionChips.append(el('span','No responsibilities assigned','staff-permission-chip is-empty'));
+    }
+    card.append(permissionChips);
+    if(member.invitation_pending){
+      card.append(el('p','Invitation sent. Assigned responsibilities are saved, but SIFA access stays inactive until the recipient confirms the invitation and completes account setup.','staff-member-pending-note'));
+    }
+
+    if(member.is_owner){
+      card.append(el('p','Protected owner account. Full access to every institutional workspace; cannot be edited, deactivated or removed here.','small-muted'));
+      return card;
+    }
+
+    const details=document.createElement('details');
+    details.className='staff-member-edit';
+    const summary=el('summary','Account settings · Edit profile and responsibilities');
+    details.append(summary);
+
+    const form=document.createElement('form');
+    form.className='staff-member-form';
+    const nameInput=document.createElement('input');
+    nameInput.name='full_name';nameInput.value=member.full_name||'';nameInput.required=true;nameInput.maxLength=160;
+    const titleInput=document.createElement('input');
+    titleInput.name='position_title';titleInput.value=member.position_title||'';titleInput.maxLength=120;titleInput.placeholder='e.g. Admissions Coordinator';
+    const emailInput=document.createElement('input');
+    emailInput.type='email';emailInput.value=member.email||'';emailInput.readOnly=true;
+    form.append(
+      teamField('Full name',nameInput),
+      teamField('Position title',titleInput),
+      teamField('Login email',emailInput),
+      el('p','The login email is the account identity and cannot be changed from this screen.','staff-member-email-note'),
+      teamField('Account type',roleSelect(member.role)),
+      permissionPicker(permissionsList)
+    );
+
+    const actions=el('div',undefined,'staff-member-actions');
+    const save=el('button','Save changes','btn btn-primary');save.type='submit';
+    const toggle=el('button',member.active?'Deactivate account':'Reactivate account','btn btn-secondary');
+    toggle.type='button';toggle.classList.add(member.active?'is-danger':'is-positive');
+    if(member.invitation_pending){toggle.disabled=true;toggle.textContent='Awaiting acceptance';toggle.title='The recipient must accept the invitation before access can be activated.';}
+    const remove=el('button','Remove from team','btn btn-secondary is-danger');
+    remove.type='button';
+    actions.append(save,toggle,remove);
+    form.append(actions);
+    details.append(form);
+    card.append(details);
+
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      const permissions=[...form.querySelectorAll('input[name="permissions"]:checked')].map(input=>input.value);
+      if(member.active&&!permissions.length){
+        teamMessage('An active staff account must have at least one responsibility. Deactivate the account if you want to remove all access.','error');
+        return;
+      }
+      save.disabled=true;save.textContent='Saving…';
+      try{
+        const response=await api('save_staff_member',{
+          user_id:member.user_id,email:member.email,full_name:nameInput.value.trim(),
+          position_title:titleInput.value.trim(),role:form.elements.role.value,
+          permissions,active:member.active
+        });
+        teamMessage(response.message||'Staff account settings updated.','success');
+        await loadTeamMembers();
+      }catch(error){
+        teamMessage(error.message||'Could not save staff settings.','error');
+      }finally{
+        save.disabled=false;save.textContent='Save changes';
+      }
+    });
+
+    toggle.addEventListener('click',async()=>{
+      const nextActive=!member.active;
+      const selectedPermissions=[...form.querySelectorAll('input[name="permissions"]:checked')].map(input=>input.value);
+      if(nextActive&&!selectedPermissions.length){
+        teamMessage('Assign at least one responsibility before reactivating this account.','error');
+        return;
+      }
+      const memberName=member.full_name||member.email;
+      const confirmation=await workflowDialog(
+        nextActive?'Reactivate staff account':'Deactivate staff account',
+        nextActive
+          ?'This will restore the staff member’s SIFA access using the responsibilities currently selected below.'
+          :'This will immediately block the staff member from all assigned SIFA workspaces. Their account and records will remain in place.',
+        memberName+'\n'+member.email+'\n\nResponsibilities: '+(selectedPermissions.length?selectedPermissions.map(pretty).join(', '):'None'),
+        [],
+        nextActive?'#16834c':'#b42318',
+        nextActive?'Reactivate account':'Deactivate account',
+        nextActive?'I confirm that this staff member should regain SIFA access.':'I understand that this staff member will immediately lose SIFA staff access.'
+      );
+      if(!confirmation)return;
+      toggle.disabled=true;toggle.textContent=nextActive?'Reactivating…':'Deactivating…';
+      try{
+        const response=await api('save_staff_member',{
+          user_id:member.user_id,email:member.email,full_name:nameInput.value.trim()||member.full_name,
+          position_title:titleInput.value.trim(),role:form.elements.role.value,
+          permissions:selectedPermissions,active:nextActive
+        });
+        teamMessage(response.message||'Staff account status updated.','success');
+        await loadTeamMembers();
+      }catch(error){
+        teamMessage(error.message||'Could not update staff account.','error');
+      }finally{
+        toggle.disabled=false;
+        toggle.textContent=member.active?'Deactivate account':'Reactivate account';
+      }
+    });
+
+    remove.addEventListener('click',async()=>{
+      const confirmed=await workflowDialog(
+        'Remove staff member from SIFA',
+        'This will permanently remove this person’s SIFA staff role and revoke all staff workspace access.',
+        (member.full_name||member.email)+'\n'+member.email+'\n\nTheir Supabase login and any student records will remain unchanged.',
+        [],
+        '#b42318',
+        'Remove from team',
+        'I understand that SIFA staff access will be revoked and cannot be restored without a new assignment.'
+      );
+      if(!confirmed)return;
+      save.disabled=true;toggle.disabled=true;remove.disabled=true;remove.textContent='Removing…';
+      try{
+        const response=await api('remove_staff_member',{user_id:member.user_id});
+        teamMessage(response.message||'Staff member removed from the SIFA team.','success');
+        await loadTeamMembers();
+      }catch(error){
+        teamMessage(error.message||'Could not remove this staff member.','error');
+      }finally{
+        save.disabled=false;toggle.disabled=false;remove.disabled=false;remove.textContent='Remove from team';
+      }
+    });
+
+    return card;
+  }
+
+    const staffInviteForm=$('staffInviteForm');
+  if(staffInviteForm)staffInviteForm.addEventListener('submit',async event=>{
+    event.preventDefault();if(!isOwner){teamMessage('Only the owner can invite staff.','error');return;}
+    if(!staffInviteForm.reportValidity())return;
+    const button=staffInviteForm.querySelector('button[type="submit"]');
+    const permissions=[...staffInviteForm.querySelectorAll('input[name="permissions"]:checked')].map(input=>input.value);
+    if(!permissions.length){teamMessage('Select at least one responsibility before sending the invitation.','error');return;}
+    button.disabled=true;button.textContent='Sending invitation…';
+    const form=new FormData(staffInviteForm);
+    try{
+      const result=await api('save_staff_member',{
+        full_name:String(form.get('full_name')||'').trim(),
+        email:String(form.get('email')||'').trim(),
+        position_title:String(form.get('position_title')||'').trim(),
+        role:String(form.get('role')||'coordinator'),
+        permissions,active:true
+      });
+      teamMessage(result.message||'Staff account saved.','success');
+      staffInviteForm.reset();
+      const invitePanel=staffInviteForm.closest('details');if(invitePanel)invitePanel.open=false;
+      await loadTeamMembers();
+      const accountsPanel=document.querySelector('.staff-team-accounts-panel');if(accountsPanel)accountsPanel.open=true;
+    }catch(error){teamMessage(error.message||'Invitation failed. Check the email and try again.','error');}
+    finally{button.disabled=false;button.textContent='Send invitation';}
+  });
+  $('staffPageRefresh')?.addEventListener('click',()=>{
+    const refresh=$('staffPageRefresh');
+    if(!refresh||refresh.disabled)return;
+    resetAllAccordions();
+    setRefreshButtonLoading(refresh,'Refreshing console…','↻ Refresh console',true);
+    try{history.replaceState(null,'',location.pathname+location.search);}catch{}
+    window.setTimeout(()=>window.location.reload(),80);
+  });
+  $('staffTeamRefresh')?.addEventListener('click',()=>{
+    document.querySelectorAll('.staff-team-accounts-panel,.staff-invite-panel,.staff-member-edit').forEach(panel=>panel.open=false);
+    void loadTeamMembers(true);
+  });
+  $('staffActivityRefresh')?.addEventListener('click',async()=>{
+    const refreshButton=$('staffActivityRefresh');
+    if(!refreshButton||refreshButton.disabled)return;
+    setRefreshButtonLoading(refreshButton,'Refreshing activity…','Reload activity',true);
+    try{await loadStaffActivity();}
+    finally{setRefreshButtonLoading(refreshButton,'Refreshing activity…','Reload activity',false);}
+  });
+
+ const sectionMap={applications:'refreshApps',scholarships:'refreshScholarships',enrollments:'refreshEnrollments',certificates:'refreshCertificates',receipts:'refreshReceipts',activity:'refreshStaffActivity'};
+ let activeSection=null;let loadedCounts={};
+ const statusOptions={applications:['submitted','under_review','needs_information','accepted','rejected','withdrawn'],scholarships:['pending','approved','rejected'],enrollments:['pending_payment','active','suspended','completed','cancelled'],receipts:['pending_review','approved','rejected'],certificates:[],activity:[]};
+ const sectionLabels={applications:'Applications',scholarships:'Scholarships',enrollments:'Enrollments',certificates:'Certificates',receipts:'Receipts',activity:'Staff access activity'};
  function filterRecords(){
    const q=$('staffSearch').value.trim().toLowerCase(),status=$('staffStatus').value,panel=$('admin-'+activeSection);if(!panel)return;
    const records=[...panel.querySelectorAll('[data-search]')];
@@ -84,11 +445,12 @@ let currentRole = "";
    note.textContent=loadedCounts[activeSection]===null?'Records could not be loaded. Use Refresh section to try again.':(q||status)?(visible?`${visible} matching loaded record(s).`:'No matching loaded records.') : '';
    note.hidden=!note.textContent;
  }
- function sectionOptions(){const panel=$('admin-'+activeSection),select=$('staffStatus'),prev=select.value;if(!panel)return;select.replaceChildren(new Option('All statuses',''));for(const x of new Set([...(statusOptions[activeSection]||[]),...Array.from(panel.querySelectorAll('[data-status]'),n=>n.dataset.status).filter(Boolean)]))select.add(new Option(pretty(x),x));select.value=[...select.options].some(o=>o.value===prev)?prev:'';select.disabled=!sectionMap[activeSection]||select.options.length<2;filterRecords();}
- function selectSection(id,scroll=false){const target=$('admin-'+id);if(!target||target.classList.contains('hidden'))return;activeSection=id;for(const a of document.querySelectorAll('.sifa-shortcuts a')){const panel=$(a.hash.slice(1));if(panel)panel.style.display=panel===target?'':'none';a.setAttribute('aria-current',String(panel===target));}$('staffSearch').value='';$('staffStatus').value='';$('staffRefresh').disabled=!sectionMap[id];$('staffSearch').disabled=!sectionMap[id];$('staffSearch').placeholder=sectionMap[id]?'Search loaded '+(sectionLabels[id]||id).toLowerCase():'Search not available for this section';sectionOptions();if(scroll){const header=document.querySelector('header');target.style.scrollMarginTop=(Math.max(0,header?.getBoundingClientRect().height||0)+16)+'px';target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
- function count(id,n){if(!currentRole||!session)return;loadedCounts[id]=n;const host=$('staffKpis');host.replaceChildren();for(const key of Object.keys(sectionMap)){if(!Object.hasOwn(loadedCounts,key))continue;const value=loadedCounts[key],card=el('button',undefined,'staff-kpi');card.type='button';card.style.cssText='text-align:left;cursor:pointer;font:inherit;color:inherit';card.append(el('strong',value===null?'—':value),el('small',sectionLabels[key]+(value===null?' · unavailable':' · loaded')));card.setAttribute('aria-label','View '+sectionLabels[key]+(value===null?', unavailable':', '+value+' loaded'));card.addEventListener('click',()=>selectSection(key,true));host.append(card);}if(activeSection===id)sectionOptions();}
+ function sectionOptions(){const panel=$('admin-'+activeSection),select=$('staffStatus'),prev=select.value;if(!panel)return;select.replaceChildren(new Option('All statuses',''));if(!sectionMap[activeSection]){select.disabled=true;const note=panel.querySelector('[data-sifa-filter-note]');if(note)note.remove();return;}for(const x of new Set([...(statusOptions[activeSection]||[]),...Array.from(panel.querySelectorAll('[data-status]'),n=>n.dataset.status).filter(Boolean)]))select.add(new Option(pretty(x),x));select.value=[...select.options].some(o=>o.value===prev)?prev:'';select.disabled=select.options.length<2;filterRecords();}
+ function selectSection(id,scroll=false){const target=$('admin-'+id);if(!target||target.classList.contains('hidden'))return;activeSection=id;for(const a of document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]')){const panel=$(a.hash.slice(1));if(panel)panel.style.display=panel===target?'':'none';a.setAttribute('aria-current',String(panel===target));if(panel===target){const group=a.closest('details.staff-nav-group');if(group)group.open=true;}}const hasRecordList=Boolean(sectionMap[id])&&id!=='activity';const toolbar=document.querySelector('.staff-filter');if(toolbar)toolbar.hidden=!hasRecordList;$('staffSearch').value='';$('staffStatus').value='';$('staffRefresh').hidden=!hasRecordList;$('staffRefresh').disabled=!hasRecordList;$('staffSearch').disabled=!hasRecordList;$('staffStatus').disabled=!hasRecordList;$('staffSearch').placeholder=hasRecordList?'Search loaded '+(sectionLabels[id]||id).toLowerCase():'Search is not needed for this workspace';$('staffRefresh').textContent='Reload records';sectionOptions();if(scroll){const header=document.querySelector('header');target.style.scrollMarginTop=(Math.max(0,header?.getBoundingClientRect().height||0)+16)+'px';target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+ function resetWorkspaceSelection(){activeSection=null;const ids=['applications','scholarships','enrollments','certificates','payment-quotes','receipts','team','activity'];for(const id of ids){const panel=$('admin-'+id);if(panel)panel.style.display='none';}for(const a of document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]'))a.setAttribute('aria-current','false');const toolbar=document.querySelector('.staff-filter');if(toolbar)toolbar.hidden=true;$('staffSearch').value='';$('staffStatus').value='';$('staffSearch').disabled=true;$('staffStatus').disabled=true;$('staffRefresh').disabled=true;$('staffRefresh').hidden=true;$('staffRefresh').textContent='Reload records';resetAllAccordions();}
+ function count(id,n){if(!currentRole||!session)return;loadedCounts[id]=n;const host=$('staffKpis');host.replaceChildren();for(const key of Object.keys(sectionMap)){if(!Object.hasOwn(loadedCounts,key))continue;const value=loadedCounts[key],card=el('button',undefined,'staff-kpi');card.type='button';card.style.cssText='text-align:left;cursor:pointer;font:inherit;color:inherit';card.append(el('strong',value===null?'—':value),el('small',sectionLabels[key]+(value===null?' · unavailable':value===0?' · no records':' · loaded')));card.setAttribute('aria-label','View '+sectionLabels[key]+(value===null?', unavailable':value===0?', no records':', '+value+' loaded'));card.addEventListener('click',()=>selectSection(key,true));host.append(card);}if(activeSection===id)sectionOptions();}
  function sectionFailed(id,error){if(!currentRole||!session||error.sifaSessionEnded)return;console.warn('SIFA section load failed:',id,error.message);count(id,null);const host=$(id);host.replaceChildren(el('p','Unable to load '+sectionLabels[id].toLowerCase()+'. Please refresh this section.','staff-empty'));sectionOptions();}
- document.querySelectorAll('.sifa-shortcuts a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();selectSection(a.hash.slice(7),true);}));$('staffSearch').addEventListener('input',filterRecords);$('staffStatus').addEventListener('change',filterRecords);$('staffRefresh').addEventListener('click', async () => {
+ document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const group=a.closest('details.staff-nav-group');if(group)group.open=true;selectSection(a.hash.slice(7),true);}));$('staffSearch').addEventListener('input',filterRecords);$('staffStatus').addEventListener('change',filterRecords);$('staffRefresh').addEventListener('click', async () => {
     const button = $('staffRefresh');
     const loaders = {
         applications: loadApps,
@@ -97,20 +459,17 @@ let currentRole = "";
         certificates: loadCertificates,
         receipts: loadReceipts
     };
-
-    const loader = loaders[activeSection];
-    if (!loader || button.disabled) return;
-
-    button.disabled = true;
-    button.textContent = 'Refreshing records...';
-
-    try {
-        await loader();
-    } catch (error) {
-        msg(error.message || 'Unable to refresh records.', 'error');
-    } finally {
-        button.textContent = 'Refresh section';
-        button.disabled = !sectionMap[activeSection];
+    const sectionBeingRefreshed=activeSection;
+    const loader=loaders[sectionBeingRefreshed];
+    if(!loader||button.disabled)return;
+    setRefreshButtonLoading(button,'Refreshing records…','Reload records',true);
+    try{
+      await loader();
+    }catch(error){
+      msg(error.message||'Unable to refresh records.','error');
+    }finally{
+      setRefreshButtonLoading(button,'Refreshing records…','Reload records',false);
+      button.disabled=!sectionMap[activeSection];
     }
 });
 
@@ -148,7 +507,9 @@ let currentRole = "";
        heading.id = 'sifa-review-dialog-title';
        dialog.setAttribute('aria-labelledby', heading.id);
        const check = make('input'); check.type='checkbox';
+       check.style.cssText='display:inline-block;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:2px 0 0;vertical-align:middle';
        const label = make('label'); label.append(check, document.createTextNode(approved ? ' I confirm that the payment has been independently verified against SIFA payment records.' : ' I confirm that the rejection reason is accurate.'));
+       label.style.cssText='display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-weight:600';
        const proceed = actionButton(approved ? 'Confirm approval' : 'Confirm rejection', () => dialog.close('yes'), approved ? '#166534' : '#b91c1c');
        proceed.disabled = true;
        proceed.style.opacity = '.55';
@@ -158,23 +519,23 @@ let currentRole = "";
          make('p', `${r.claimed_amount} ${r.claimed_currency} · ${r.payment_method}`),
          make('p', `Reference: ${r.transaction_reference || 'Not provided'}`),
          make('p', `Invoice: ${r.invoice_id}`),
-         make('p', approved ? 'Approval marks the invoice paid and records your decision. Separate classroom authorization remains required. Certificate payments do not unlock classroom access.' : 'Rejection returns the invoice to unpaid status so corrected evidence can be submitted. Existing valid classroom entitlements are not automatically cancelled.'),
+         make('p', approved ? 'This confirms the invoice as paid. Classroom access is managed separately.' : 'This returns the invoice to unpaid status so corrected evidence can be submitted.'),
          make('p', `Review note: ${reason || 'Not provided'}`), label,
-         make('p','This decision is recorded in the audit log and cannot be reversed through ordinary receipt review.','small-muted'), controls);
+         make('p','This decision is logged and cannot be reversed here.','small-muted'), controls);
        dialog.addEventListener('close', () => {const accepted=dialog.returnValue==='yes';dialog.remove();resolve(accepted);}, {once:true});
        document.body.append(dialog);
        try {dialog.showModal();} catch (e) {dialog.remove();resolve(false);msg('Unable to open confirmation. Please refresh and try again.','error');}
      });
    }
-   const intro = make('p', 'Review pending payments first. Completed decisions are kept separately for reference. Counts reflect the receipts returned by the server.', 'small-muted');
-   host.append(intro);
+   // Keep the receipt workspace concise; each status group is self-explanatory.
    for (const [key,title,color,bg] of groups) {
      const records = rows.filter(r => key==='other' ? !['pending_review','approved','rejected'].includes(r.status) : r.status===key);
-     const folder = make('details'); folder.dataset.sifaReceiptGroup=''; folder.open = key==='pending_review';
+     const folder = make('details'); folder.dataset.sifaReceiptGroup=''; folder.open = false;
+     folder.className='sifa-receipt-group sifa-receipt-'+key;
      Object.assign(folder.style,{border:'1px solid #d6e2ed',borderRadius:'12px',margin:'12px 0',overflow:'hidden'});
      const summary = make('summary', `${title} (${records.length})`);
      Object.assign(summary.style,{background:bg,color,padding:'16px',fontWeight:'700',cursor:'pointer'});
-     const body = make('div'); body.style.padding='12px'; folder.append(summary,body);host.append(folder);
+     const body = make('div'); body.className='sifa-receipt-group-body'; folder.append(summary,body);host.append(folder);
      if (!records.length) body.append(make('p','No receipts in this section.','small-muted'));
      for (const r of records) {
        const card = make('article',undefined,'admin-item');record(card,r.status,[r.id,r.invoice_id,r.sender_full_name,r.student_user_id,r.transaction_reference,r.claimed_currency].join(' '));
@@ -228,28 +589,28 @@ let currentRole = "";
   const groups=new Map();
   for(const en of items){const key=en.program||'Unspecified program';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(en);}
   for(const [program,records] of [...groups].sort((a,b)=>a[0].localeCompare(b[0]))){
-   const folder=document.createElement('details');folder.dataset.program=program;folder.open=groups.size===1||openPrograms.has(program);folder.style.cssText='border:1px solid #d6e2ed;border-radius:12px;margin:12px 0;padding:12px';const summary=document.createElement('summary');summary.textContent=program+' ('+records.length+')';summary.style.cssText='font-weight:700;color:#123c62;cursor:pointer;padding:8px';folder.append(summary);host.append(folder);
+   const folder=document.createElement('details');folder.dataset.program=program;folder.open=openPrograms.has(program);folder.style.cssText='border:1px solid #d6e2ed;border-radius:12px;margin:12px 0;padding:12px';const summary=document.createElement('summary');summary.textContent=program+' ('+records.length+')';summary.style.cssText='font-weight:700;color:#123c62;cursor:pointer;padding:8px';folder.append(summary);host.append(folder);
    for(const en of records){
    const localMessage=(text,type)=>{if(type==='success')enrollmentNotices.set(en.id,{text,time:new Date().toLocaleString()});local.textContent=text;local.style.color=type==='error'?'#b91c1c':'#166534';msg(text,type);};const card=document.createElement('article');card.className='admin-item';const h=document.createElement('h3');h.textContent=en.student_name||'Student account';card.append(h);record(card,en.status,[en.student_name,en.student_email,en.student_user_id,en.id,en.program,en.status].join(' '));
    const p=document.createElement('p');p.textContent=`Enrollment ID: ${en.id} · Status: ${en.status} · ${en.start_date||'No start date'} to ${en.end_date||'No end date'}`;card.append(p,el('p',en.student_email||('Student account ID: '+en.student_user_id),'small-muted'));
    const controls=document.createElement('div');controls.className='admin-row';
-   if(en.status==='pending_payment'&&['administrator','coordinator'].includes(currentRole)) controls.append(button('Activate after verified payment / waiver',async()=>{if(!await workflowDialog('Activate enrollment','Activate only after verifying payment or an authorized fee waiver.',enrollmentContext(en),[],'#166534','Activate enrollment','I have verified the payment or waiver.'))return;try{await api('set_enrollment_status',{id:en.id,status:'active',reason:'Manually activated after verified payment/waiver'});localMessage('Enrollment activated.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
+   if(en.status==='pending_payment'&&hasPermission('students')) controls.append(button('Activate after verified payment / waiver',async()=>{if(!await workflowDialog('Activate enrollment','Activate only after verifying payment or an authorized fee waiver.',enrollmentContext(en),[],'#166534','Activate enrollment','I have verified the payment or waiver.'))return;try{await api('set_enrollment_status',{id:en.id,status:'active',reason:'Manually activated after verified payment/waiver'});localMessage('Enrollment activated.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
    const authorization=document.createElement('p');authorization.textContent=en.classroom_access_authorized?'Classroom authorization: Granted (financial eligibility still required)':'Classroom authorization: Not granted';authorization.style.cssText='font-weight:600;color:'+(en.classroom_access_authorized?'#166534':'#9f2722');card.append(authorization);
    if(en.access_exception_expires_at){const grace=document.createElement('p');const expiry=new Date(en.access_exception_expires_at);grace.textContent='Grace period: '+(expiry>new Date()?'Expires ':'Expired ')+expiry.toLocaleString();card.append(grace);}
-   if(currentRole==='administrator'){
+   if(hasPermission('students')){
     if(['active','pending_payment'].includes(en.status)&&!en.classroom_access_authorized)controls.append(button('Grant classroom authorization',async()=>{const choice=await workflowDialog('Grant classroom authorization','Authorize this program only. Payment, waiver or a valid grace period is still required.',enrollmentContext(en),[{key:'reason',label:'Reason for authorization',type:'textarea',minLength:8}]);if(!choice)return;try{await api('grant_classroom_access',{id:en.id,reason:choice.reason});localMessage('Classroom authorization granted.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
     if(['active','pending_payment'].includes(en.status))controls.append(button('Authorize temporary exception',async()=>{const choice=await workflowDialog('Authorize temporary classroom access','Grant classroom authorization and a time-limited grace period. No invoice is marked paid.',enrollmentContext(en),[{key:'reason',label:'Reason (at least 8 characters)',type:'textarea',minLength:8},{key:'expiry',label:'Expiry date and time (local time)',type:'datetime-local'}],'#925b09','Authorize grace period');if(!choice)return;try{await api('authorize_access_exception',{id:en.id,reason:choice.reason,expires_at:new Date(choice.expiry).toISOString()});localMessage('Temporary classroom access authorized.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
     if(en.classroom_access_authorized)controls.append(button('Revoke classroom authorization',async()=>{const choice=await workflowDialog('Revoke classroom authorization','Block classroom access without changing tuition records.',enrollmentContext(en),[{key:'reason',label:'Reason for revocation',type:'textarea',minLength:8}],'#b91c1c','Revoke access');if(!choice)return;try{await api('revoke_classroom_access',{id:en.id,reason:choice.reason});localMessage('Classroom authorization revoked.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
    }
    if(en.status==='active'){
-    if(['administrator','coordinator'].includes(currentRole))controls.append(button('Suspend access',async()=>{const choice=await workflowDialog('Suspend classroom access','Suspend this enrollment’s classroom access. Existing financial records are retained.',enrollmentContext(en),[{key:'reason',label:'Reason for suspension',type:'textarea',minLength:8}],'#b91c1c','Confirm suspension');if(!choice)return;const reason=choice.reason;try{await api('set_enrollment_status',{id:en.id,status:'suspended',reason});localMessage('Enrollment suspended.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}),button('Mark course completed',async()=>{if(!await workflowDialog('Mark course completed','Confirm that the student has met the academic completion requirements. Completion is separate from certificate issuance.',enrollmentContext(en),[],'#166534','Confirm completion','I have verified the academic completion criteria.'))return;try{await api('set_enrollment_status',{id:en.id,status:'completed',reason:'Completion criteria verified by staff'});localMessage('Enrollment marked completed.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
+    if(hasPermission('students'))controls.append(button('Suspend access',async()=>{const choice=await workflowDialog('Suspend classroom access','Suspend this enrollment’s classroom access. Existing financial records are retained.',enrollmentContext(en),[{key:'reason',label:'Reason for suspension',type:'textarea',minLength:8}],'#b91c1c','Confirm suspension');if(!choice)return;const reason=choice.reason;try{await api('set_enrollment_status',{id:en.id,status:'suspended',reason});localMessage('Enrollment suspended.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}),button('Mark course completed',async()=>{if(!await workflowDialog('Mark course completed','Confirm that the student has met the academic completion requirements. Completion is separate from certificate issuance.',enrollmentContext(en),[],'#166534','Confirm completion','I have verified the academic completion criteria.'))return;try{await api('set_enrollment_status',{id:en.id,status:'completed',reason:'Completion criteria verified by staff'});localMessage('Enrollment marked completed.','success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
    }
    if(en.status==='completed'){
-    if(['administrator','finance_reviewer'].includes(currentRole))controls.append(button('Create 5,000 RWF certificate-fee invoice',async()=>{if(!await workflowDialog('Create certificate fee invoice','Create an optional 5,000 RWF certificate invoice. Monthly scholarship discounts do not apply.',enrollmentContext(en),[],'#166534','Create invoice'))return;try{const r=await api('create_certificate_invoice',{enrollment_id:en.id});localMessage(`Certificate fee invoice created: ${r.item.id}. The student must pay it and the receipt must be approved before certificate issuance.`, 'success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
-    if(['administrator','coordinator'].includes(currentRole))controls.append(button('Issue certificate',async()=>{const choice=await workflowDialog('Issue certificate','Verify the student’s name, completion and certificate payment before issuing a credential.',enrollmentContext(en),[{key:'name',label:'Name on certificate'},{key:'code',label:'Unique certificate code'}],'#166534','Issue certificate','I have verified the issuance requirements.');if(!choice)return;const {name,code}=choice;try{const r=await api('issue_certificate',{enrollment_id:en.id,student_display_name:name,program:en.program,certificate_code:code});localMessage(`Certificate issued: ${r.item.certificate_code}. Save this code for public verification.`, 'success');await loadCertificates();await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
+    if(hasPermission('finance'))controls.append(button('Create 5,000 RWF certificate-fee invoice',async()=>{if(!await workflowDialog('Create certificate fee invoice','Create an optional 5,000 RWF certificate invoice. Monthly scholarship discounts do not apply.',enrollmentContext(en),[],'#166534','Create invoice'))return;try{const r=await api('create_certificate_invoice',{enrollment_id:en.id});localMessage(`Certificate fee invoice created: ${r.item.id}. The student must pay it and the receipt must be approved before certificate issuance.`, 'success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
+    if(hasPermission('certificates'))controls.append(button('Issue certificate',async()=>{const choice=await workflowDialog('Issue certificate','Verify the student’s name, completion and certificate payment before issuing a credential.',enrollmentContext(en),[{key:'name',label:'Name on certificate'},{key:'code',label:'Unique certificate code'}],'#166534','Issue certificate','I have verified the issuance requirements.');if(!choice)return;const {name,code}=choice;try{const r=await api('issue_certificate',{enrollment_id:en.id,student_display_name:name,program:en.program,certificate_code:code});localMessage(`Certificate issued: ${r.item.certificate_code}. Save this code for public verification.`, 'success');await loadCertificates();await loadEnrollments();}catch(e){localMessage(e.message,'error');}}));
    }
    card.append(controls);for(const b of controls.querySelectorAll('button')){const color=b.textContent==='Suspend access'?'#b91c1c':b.textContent==='Authorize temporary exception'?'#925b09':b.textContent.includes('Activate')||b.textContent.includes('completed')||b.textContent.includes('Issue')?'#166534':null;if(color)Object.assign(b.style,{background:color,color:'#fff',border:'1px solid '+color});} const local=document.createElement('p');local.setAttribute('role','status');local.style.cssText='font-weight:600;color:#166534';const notice=enrollmentNotices.get(en.id);if(notice)local.textContent=notice.text+' · '+notice.time;card.append(local);
-   if(['administrator','finance_reviewer'].includes(currentRole)&&['active','suspended','pending_payment'].includes(en.status)){
+   if(hasPermission('finance')&&['active','suspended','pending_payment'].includes(en.status)){
     const invoiceForm=document.createElement('form');invoiceForm.className='admin-row staff-invoice';invoiceForm.style.marginTop='10px';
     const month=document.createElement('input');month.type='month';month.required=true;month.value=new Date().toISOString().slice(0,7);month.setAttribute('aria-label','Invoice month');
     const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.step='0.01';amount.required=true;amount.placeholder='Base fee';amount.style.maxWidth='150px';amount.setAttribute('aria-label','Monthly base fee');
@@ -258,7 +619,7 @@ let currentRole = "";
     invoiceForm.addEventListener('submit',async ev=>{ev.preventDefault();try{const period=month.value+'-01';if(!await workflowDialog('Create monthly invoice','Verify the billing month, currency and base fee. The server applies eligible scholarship discounts.',enrollmentContext(en)+'\nBilling month: '+month.value+' · '+amount.value+' '+currency.value,[],'#166534','Create invoice'))return;const result=await api('create_monthly_invoice',{enrollment_id:en.id,period_start:period,currency:currency.value,base_amount:Number(amount.value)});localMessage(`Invoice created. Amount due: ${result.item.amount_due} ${result.item.currency}. Any approved monthly scholarship discount was applied.`, 'success');await loadEnrollments();}catch(e){localMessage(e.message,'error');}});card.append(invoiceForm);
    }
    const outer=fold((en.student_name||('Account '+String(en.student_user_id||'').slice(0,8)))+" · "+pretty(en.status)+" · "+(en.classroom_access_authorized?"Authorized":"Not authorized"),card);outer.dataset.enrollmentId=en.id;outer.open=openIds.has(en.id);outer.dataset.search=card.dataset.search;outer.dataset.status=card.dataset.status;delete card.dataset.search;delete card.dataset.status;folder.append(outer);
-   const history=el('div');history.style.cssText='margin-top:16px;border-top:1px solid #d6e2ed;padding-top:12px';card.append(history);
+   const history=el('div');history.style.cssText='margin-top:16px;border-top:1px solid #d6e2ed;padding-top:12px';if(hasPermission('students')||hasPermission('finance'))card.append(history);
    const historyBody=el('div');const refreshHistory=button('Refresh enrollment history',()=>loadHistory());history.append(el('h3','Invoices and administrative activity'),refreshHistory,historyBody);
    let historyLoading=false,historyLoaded=false;
    async function loadHistory(){if(historyLoading)return;historyLoading=true;refreshHistory.disabled=true;historyBody.replaceChildren(el('p','Loading verified records…'));
@@ -290,7 +651,7 @@ function loadEnrollments(){return window.SIFASectionLoading ? window.SIFASection
     renderEnrollments(items);
 
     msg(
-      `Loaded ${items.length} student enrollments.`,
+      items.length ? `Loaded ${items.length} student enrollments.` : 'No student enrollments were found.',
       "success"
     );
   } catch (error) {
@@ -299,9 +660,9 @@ function loadEnrollments(){return window.SIFASectionLoading ? window.SIFASection
 }
 
  function loadApps(){return window.SIFASectionLoading ? window.SIFASectionLoading($('applications'),'Loading applications…',loadAppsRecords) : loadAppsRecords();}
- async function loadAppsRecords(){try{msg('Loading applications…');const b=await api('list_applications');renderApps(b.items);msg(`Loaded ${b.items?.length||0} applications.`,'success');}catch(e){sectionFailed('applications',e);}}
+ async function loadAppsRecords(){try{msg('Loading applications…');const b=await api('list_applications');renderApps(b.items);const total=b.items?.length||0;msg(total?`Loaded ${total} applications.`:'No applications have been submitted yet.','success');}catch(e){sectionFailed('applications',e);}}
  function loadReceipts(){return window.SIFASectionLoading ? window.SIFASectionLoading($('receipts'),'Loading payment receipts…',loadReceiptsRecords) : loadReceiptsRecords();}
- async function loadReceiptsRecords(){try{msg('Loading payment receipts…');const b=await api('list_receipts');renderReceipts(b.items);count('receipts',b.items?.length||0);msg(`Loaded ${b.items?.length||0} receipts.`,'success');}catch(e){sectionFailed('receipts',e);}}
+ async function loadReceiptsRecords(){try{msg('Loading payment receipts…');const b=await api('list_receipts');renderReceipts(b.items);const total=b.items?.length||0;count('receipts',total);msg(total?`Loaded ${total} receipts.`:'No payment receipts have been submitted yet.','success');}catch(e){sectionFailed('receipts',e);}}
  
 function loadScholarships(){return window.SIFASectionLoading ? window.SIFASectionLoading($('scholarships'),'Loading scholarship requests…',loadScholarshipsRecords) : loadScholarshipsRecords();}
  async function loadScholarshipsRecords() {
@@ -330,14 +691,14 @@ function loadScholarships(){return window.SIFASectionLoading ? window.SIFASectio
 
       record(card,item.decision,[title.textContent,item.applicant?.application_ref,item.applicant?.program,item.applicant?.email].join(' '));
       card.append(title,fields({application_ref:item.applicant?.application_ref,program:item.applicant?.program,decision:item.decision,monthly_discount_percent:item.monthly_discount_percent,starts_on:item.starts_on,ends_on:item.ends_on}),fold('Review request and supporting information',fields(item)));
-      if(item.decision==='pending' && ['administrator','coordinator'].includes(currentRole)){
+      if(item.decision==='pending' && hasPermission('scholarships')){
         const actions=el('div',undefined,'staff-actions');
         for(const decision of ['approved','rejected'])actions.append(button(decision==='approved'?'Approve scholarship / waiver':'Reject request',async()=>{const f=[{key:'reason',label:'Decision reason',type:'textarea',minLength:8}];if(decision==='approved')f.unshift({key:'percent',label:'Monthly discount (%) — 100 for full waiver',type:'number'},{key:'start',label:'Start date',type:'date'},{key:'end',label:'End date',type:'date'});const c=await workflowDialog('Scholarship decision', 'Discounts apply to monthly tuition, not certificate fees.',title.textContent,f);if(!c)return;const percent=decision==='approved'?Number(c.percent):0;if(decision==='approved'&&(!Number.isFinite(percent)||percent<=0||percent>100||c.end<c.start)){msg('Enter a discount greater than zero up to 100% and valid dates.','error');return;}try{await api('decide_scholarship',{id:item.id,decision,monthly_discount_percent:percent,starts_on:c.start||null,ends_on:c.end||null,reason:c.reason});await loadScholarships();}catch(e){msg(e.message,'error');}}));card.append(actions);
       }
       host.append(card);
     }
 
-    count('scholarships',items.length);msg(`Loaded ${items.length} scholarship requests.`, 'success');
+    count('scholarships',items.length);msg(items.length?`Loaded ${items.length} scholarship requests.`:'No scholarship requests were found.', 'success');
   } catch (error) {
     sectionFailed('scholarships',error);
   }
@@ -367,10 +728,34 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
         item.certificate_code || 'Certificate record';
 
       record(card,item.status,Object.values(item).join(' '));card.append(title,fields(item));
+      if(item.status==='active'&&hasPermission('certificates')){
+        let busy=false;
+        const revoke=button('Revoke certificate',async()=>{
+          if(busy)return;
+          const choice=await workflowDialog(
+            'Revoke certificate',
+            'This marks the credential as revoked in the SIFA certificate registry. The public verification page will show its revoked status.',
+            `${item.certificate_code} · ${item.student_display_name} · ${item.program}`,
+            [{key:'reason',label:'Reason for revocation',type:'textarea',minLength:5}],
+            '#b91c1c','Revoke certificate',
+            'I have verified this certificate and authorize its revocation.'
+          );
+          if(!choice)return;
+          busy=true;revoke.disabled=true;revoke.textContent='Revoking…';
+          try{
+            const result=await api('revoke_certificate',{id:item.id,reason:choice.reason});
+            msg(`Certificate ${result.item?.certificate_code||item.certificate_code} has been revoked.`, 'success');
+            await loadCertificates();
+          }catch(error){msg(error.message||'Certificate revocation failed.','error');}
+          finally{busy=false;revoke.disabled=false;revoke.textContent='Revoke certificate';}
+        },'btn btn-secondary');
+        Object.assign(revoke.style,{background:'#fff2f0',color:'#9b342b',border:'1px solid #f0c9c3',fontWeight:'750'});
+        const actions=el('div',undefined,'staff-actions');actions.append(revoke);card.append(actions);
+      }
       host.append(card);
     }
 
-    count('certificates',items.length);msg(`Loaded ${items.length} certificates.`, 'success');
+    count('certificates',items.length);msg(items.length?`Loaded ${items.length} certificates.`:'No certificate records were found.', 'success');
   } catch (error) {
     sectionFailed('certificates',error);
   }
@@ -415,8 +800,8 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
   setQuoteAccess(false);
   if (quoteForm) quoteForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (currentRole !== 'administrator' || !session) {
-      quoteMessage('Administrator sign-in is required.', 'error');
+    if (!hasPermission('payments') || !session) {
+      quoteMessage('Payment approval access is required.', 'error');
       return;
     }
     if (!quoteForm.reportValidity()) return;
@@ -465,7 +850,7 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
     } catch (error) {
       quoteMessage(error.message || 'Quote approval failed.', 'error');
     } finally {
-      if (currentRole === 'administrator' && session) {
+      if (hasPermission('payments') && session) {
         quoteSubmit.disabled = false;
         quoteSubmit.textContent = 'Approve payment quote';
       }
@@ -473,7 +858,33 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
   });
 
  let uiQueue=Promise.resolve();function finishStartup(){const n=$('adminMessage');if(n?.hasAttribute('data-sifa-startup')){n.removeAttribute('data-sifa-startup');window.SIFASetBusy?.(n,false);n.removeAttribute('data-sifa-busy');}}
- function updateUI(){uiQueue=uiQueue.catch(()=>{}).then(async()=>{try{await refreshUI();}catch(e){msg('Unable to open the workspace. Reload to try again.','error');}finally{finishStartup();}});return uiQueue;} async function refreshUI(){window.SIFAClearStaffPhoto?.($('staffAvatar'));enrollmentNotices.clear();const {data}=await sb.auth.getSession();session=data.session;if(!session){msg('');currentRole='';loadedCounts={};$('staffKpis').replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';for(const id of Object.keys(sectionMap))$(id).replaceChildren();setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');return;} $('console').classList.add('hidden');currentRole='';loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id).replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';try{const me=await api('whoami');currentRole=me.role;const name=String(me.full_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||'').trim();$('staffIdentity').textContent=name||'Staff member — name not set';$('staffWelcome').textContent=name?'Welcome, '+name:'Staff Administration Portal';$('staffRole').textContent=pretty(currentRole);$('staffEmail').textContent=session.user.email||'';$('staffAvatar').textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'S';setQuoteAccess(currentRole==='administrator');void window.SIFAStaffPhoto?.(sb, session.user.id, $('staffAvatar'));}catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');if(e.sifaSessionEnded)msg('');else msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=['administrator','coordinator'].includes(currentRole),canFinance=['administrator','finance_reviewer'].includes(currentRole),canEnroll=['administrator','coordinator','finance_reviewer'].includes(currentRole),canScholar=['administrator','coordinator'].includes(currentRole),canCert=['administrator','coordinator'].includes(currentRole);const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!['administrator','coordinator','instructor'].includes(currentRole));for(const a of document.querySelectorAll('.sifa-shortcuts a'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a:not(.hidden)')];if(allowed.length)selectSection(allowed.some(a=>a.hash==='#admin-'+activeSection)?activeSection:allowed[0].hash.slice(7));$('staffSearch').disabled=!allowed.length||!sectionMap[activeSection];$('staffStatus').disabled=$('staffSearch').disabled||$('staffStatus').options.length<2;$('staffRefresh').disabled=$('staffSearch').disabled;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());await Promise.all(jobs);if(currentRole&&session){const failed=Object.keys(loadedCounts).filter(k=>loadedCounts[k]===null);if(failed.length)msg('Some sections could not load: '+failed.map(k=>sectionLabels[k]).join(', ')+'. Select the section to retry.');}}
+ function updateUI(){uiQueue=uiQueue.catch(()=>{}).then(async()=>{try{await refreshUI();}catch(e){msg('Unable to open the workspace. Reload to try again.','error');}finally{finishStartup();}});return uiQueue;} async function refreshUI(){window.SIFAClearStaffPhoto?.($('staffAvatar'));enrollmentNotices.clear();const {data}=await sb.auth.getSession();session=data.session;if(!session){msg('');currentRole='';isOwner=false;currentPermissions=[];$('admin-team')?.classList.add('hidden');$('admin-activity')?.classList.add('hidden');$('teamAccessGroup')?.classList.add('hidden');$('teamAccessNav')?.classList.add('hidden');$('staffActivityNav')?.classList.add('hidden');loadedCounts={};$('staffKpis').replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';$('staffHeroEyebrow').textContent='SECURE STAFF WORKSPACE';$('staffHeroDescription').textContent='Secure access to SIFA institutional operations.';for(const id of Object.keys(sectionMap))$(id)?.replaceChildren();setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');return;} $('console').classList.add('hidden');currentRole='';isOwner=false;currentPermissions=[];$('admin-team')?.classList.add('hidden');$('admin-activity')?.classList.add('hidden');$('teamAccessGroup')?.classList.add('hidden');$('teamAccessNav')?.classList.add('hidden');$('staffActivityNav')?.classList.add('hidden');loadedCounts={};$('staffKpis').replaceChildren();for(const id of Object.keys(sectionMap))$(id)?.replaceChildren();$('staffWelcome').textContent='Staff Administration Portal';try{
+       const me=await api('whoami');
+       const signedInEmail=String(session.user.email||'').trim().toLowerCase();
+       if(me.access_model_version!==ACCESS_MODEL_VERSION){
+         throw new Error('The staff-permissions upgrade is not fully deployed. Please stop here and deploy the matching database migration and Supabase functions before using the console.');
+       }
+       if(signedInEmail===OWNER_EMAIL && me.is_owner!==true){
+         throw new Error('Your SIFA owner account has not been initialized correctly. The console has stopped instead of giving you restricted staff access.');
+       }
+       if(me.is_owner===true && signedInEmail!==OWNER_EMAIL){
+         throw new Error('Owner identity verification failed. Contact the SIFA owner before continuing.');
+       }
+       currentRole=me.role;
+       isOwner=me.is_owner===true && signedInEmail===OWNER_EMAIL;
+       currentPermissions=Array.isArray(me.permissions)?me.permissions:[];
+       const name=String(me.full_name||session.user.user_metadata?.full_name||session.user.user_metadata?.name||'').trim();
+       $('staffIdentity').textContent=name||'Staff member — name not set';
+       $('staffWelcome').textContent=name?'Welcome, '+name:'Staff Administration Portal';
+       $('staffRole').textContent=isOwner?'SIFA Owner · Full access':(String(me.position_title||'').trim()||pretty(currentRole))+' · Assigned access';
+       $('staffEmail').textContent=session.user.email||'';
+       $('staffAvatar').textContent=name?name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'S';
+       $('staffHeroEyebrow').textContent=isOwner?'OWNER ACCESS · FULL CONTROL':'ASSIGNED STAFF ACCESS';
+       $('staffHeroDescription').textContent=isOwner?'Full institutional access. Manage the SIFA team, responsibilities and all institutional operations.':'Access is limited to the responsibilities assigned by the SIFA owner.';
+       if(isOwner)teamMessage('Owner access verified. You have full institutional access.');
+       setQuoteAccess(hasPermission('payments'));
+       void window.SIFAStaffPhoto?.(sb, session.user.id, $('staffAvatar'));
+     }catch(e){setQuoteAccess(false);$('loginCard').classList.remove('hidden');$('console').classList.add('hidden');if(e.sifaSessionEnded)msg('');else msg(e.message,'error');return;}$('loginCard').classList.add('hidden');$('console').classList.remove('hidden');const canApps=hasPermission('admissions'),canFinance=hasPermission('finance'),canScholar=hasPermission('scholarships'),canCert=hasPermission('certificates'),canPayments=hasPermission('payments'),canClassroom=hasPermission('classroom'),canEnroll=hasPermission('students')||canFinance||canCert;const hideCard=(id,hide)=>{$(id).closest('.admin-card').classList.toggle('hidden',hide);};hideCard('applications',!canApps);hideCard('receipts',!canFinance);hideCard('enrollments',!canEnroll);hideCard('scholarships',!canScholar);hideCard('certificates',!canCert);$('admin-enrollments').querySelector('h2').textContent=(!hasPermission('students')&&!canFinance&&canCert)?'Completed students for certificates':'Enrollments and monthly invoices';$('refreshApps').classList.toggle('hidden',!canApps);$('refreshReceipts').classList.toggle('hidden',!canFinance);$('refreshEnrollments').classList.toggle('hidden',!canEnroll);$('refreshScholarships').classList.toggle('hidden',!canScholar);$('refreshCertificates').classList.toggle('hidden',!canCert);$('staffClassroom').classList.toggle('hidden',!canClassroom);$('admin-team').classList.toggle('hidden',!isOwner);$('admin-activity').classList.toggle('hidden',!isOwner);$('teamAccessGroup').classList.toggle('hidden',!isOwner);$('teamAccessNav').classList.toggle('hidden',!isOwner);$('staffActivityNav').classList.toggle('hidden',!isOwner);$('staffNoAccess').classList.toggle('hidden',canApps||canFinance||canEnroll||canScholar||canCert||canPayments||canClassroom||isOwner);for(const a of document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]'))a.classList.toggle('hidden',$(a.hash.slice(1)).classList.contains('hidden'));for(const group of document.querySelectorAll('.staff-nav-group'))group.classList.toggle('hidden',!group.querySelector('.staff-nav-links a[href^="#admin-"]:not(.hidden)'));const allowed=[...document.querySelectorAll('.sifa-shortcuts a[href^="#admin-"]:not(.hidden)')];resetWorkspaceSelection();$('staffSearch').disabled=true;$('staffStatus').disabled=true;$('staffRefresh').disabled=true;const jobs=[];if(canApps)jobs.push(loadApps());if(canFinance)jobs.push(loadReceipts());if(canEnroll)jobs.push(loadEnrollments());if(canScholar)jobs.push(loadScholarships());if(canCert)jobs.push(loadCertificates());if(isOwner){jobs.push(loadTeamMembers());jobs.push(loadStaffActivity());}await Promise.all(jobs);if(currentRole&&session){const failed=Object.keys(loadedCounts).filter(k=>loadedCounts[k]===null);if(failed.length)msg('Some sections could not load: '+failed.map(k=>sectionLabels[k]).join(', ')+'. Select the section to retry.');}}
  // SIFA authentication loading feedback (UI only).
   let sifaAuthPending = false;
   function sifaAuthLoading(label, handler, onFailure) {
@@ -523,6 +934,13 @@ function loadCertificates(){return window.SIFASectionLoading ? window.SIFASectio
     };
   }
   $('loginForm').addEventListener('submit',sifaAuthLoading('Signing in…', async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);try{msg('Signing in…');const {error}=await sb.auth.signInWithPassword({email:String(fd.get('email')).trim(),password:String(fd.get('password'))});if(error)throw error;await updateUI();}catch(err){msg(err.message||'Sign-in failed.','error');}}, () => msg('Unable to sign in right now. Please try again.', 'error')));
- $('refreshApps').addEventListener('click',loadApps);$('refreshReceipts').addEventListener('click',loadReceipts);$('refreshEnrollments').addEventListener('click',loadEnrollments);$('refreshScholarships').addEventListener('click',loadScholarships);$('refreshCertificates').addEventListener('click',loadCertificates);$('signOut').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){msg('Could not sign out. Please try again.','error');return;}await updateUI();msg('');});sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){window.SIFAClearStaffPhoto?.($('staffAvatar'));$('console').classList.add('hidden');}if(event!=='TOKEN_REFRESHED')setTimeout(updateUI,0);});updateUI();
+ function bindLegacyRefresh(id,loader,label){const button=$(id);if(!button)return;button.addEventListener('click',async()=>{if(button.disabled)return;collapseWorkspaceAccordions();setRefreshButtonLoading(button,'Refreshing…',label,true);try{await loader();}finally{setRefreshButtonLoading(button,'Refreshing…',label,false);}});}
+ bindLegacyRefresh('refreshApps',loadApps,'Refresh applications');
+ bindLegacyRefresh('refreshReceipts',loadReceipts,'Refresh receipts');
+ bindLegacyRefresh('refreshEnrollments',loadEnrollments,'Refresh enrollments');
+ bindLegacyRefresh('refreshScholarships',loadScholarships,'Refresh scholarships');
+ bindLegacyRefresh('refreshCertificates',loadCertificates,'Refresh certificates');
+ bindLegacyRefresh('refreshStaffActivity',loadStaffActivity,'Refresh activity');
+ document.querySelectorAll('.staff-nav-group').forEach(group=>group.addEventListener('toggle',()=>{if(!group.open)return;document.querySelectorAll('.staff-nav-group').forEach(other=>{if(other!==group)other.open=false;});}));$('signOut').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){msg('Could not sign out. Please try again.','error');return;}await updateUI();msg('');});sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){window.SIFAClearStaffPhoto?.($('staffAvatar'));$('console').classList.add('hidden');}if(event!=='TOKEN_REFRESHED')setTimeout(updateUI,0);});updateUI();
 })();
 

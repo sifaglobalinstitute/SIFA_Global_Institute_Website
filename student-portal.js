@@ -67,7 +67,7 @@ const target = activePanel === loginPanel && loginMessage
   function hideMessage(){ if(message) message.hidden = true; if(loginMessage) loginMessage.hidden = true; if(signupMessage) signupMessage.hidden = true; }
   function showLogin(messageText, type='info') {
     loginPanel.hidden=false; signupPanel.hidden=true; dashboard.hidden=true;
-    window.SIFAClearPhoto?.(); aidRecords=[]; dashboard.removeAttribute("data-staff"); $("sifaStaffWorkspace").hidden=true; currentUser=null; savedProfile=null; profileReady=false; profileLoadVersion++;
+    window.SIFAClearPhoto?.(); window.SIFAClearStaffPhoto?.($("sifaStaffAvatar")); aidRecords=[]; dashboard.removeAttribute("data-staff"); $("sifaStaffWorkspace").hidden=true; currentUser=null; savedProfile=null; profileReady=false; profileLoadVersion++;
     for(const id of ["profileName","profilePhone","profileCountry"]) if($(id)) $(id).value="";
     if($("profileSaveMessage")) $("profileSaveMessage").hidden=true; syncProfileControls();
     if (messageText) showMessage(messageText, type); else hideMessage();
@@ -429,7 +429,7 @@ const target = activePanel === loginPanel && loginMessage
     if(changed){savedProfile=null;profileReady=false;profileSaving=false;fillProfileFields({full_name:'',phone:'',country:''});syncProfileControls();}
     currentUser=user;
     const version=++profileLoadVersion;
-    dashboard.hidden=true; window.SIFAClearPhoto?.(); aidRecords=[];
+    dashboard.hidden=true; window.SIFAClearPhoto?.(); window.SIFAClearStaffPhoto?.($('sifaStaffAvatar')); aidRecords=[];
     dashboard.removeAttribute('data-staff'); $('sifaStaffWorkspace').hidden=true;
     let staffRole;
     const isCurrent = () => currentUser?.id === user.id && version === profileLoadVersion;
@@ -462,8 +462,14 @@ const target = activePanel === loginPanel && loginMessage
     if(currentUser?.id!==user.id||version!==profileLoadVersion)return;
     if(staffRole){
       dashboard.dataset.staff='true';loginPanel.hidden=true;signupPanel.hidden=true;dashboard.hidden=false;
-      $('sifaStaffWorkspace').hidden=false;$('sifaStaffName').textContent='Welcome, '+(staffRole.full_name||user.user_metadata?.full_name||'Staff member');
+      $('sifaStaffWorkspace').hidden=false;
+      const staffName=staffRole.full_name||user.user_metadata?.full_name||'Staff member';
+      $('sifaStaffName').textContent='Welcome, '+staffName;
       $('sifaStaffRole').textContent=staffRole.role.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+      const staffAvatar=$('sifaStaffAvatar');
+      window.SIFAClearStaffPhoto?.(staffAvatar);
+      staffAvatar.textContent=staffName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'S';
+      void window.SIFAStaffPhoto?.(supabase,user.id,staffAvatar);
       const slot=$('sifaStaffConsoleSlot');slot.replaceChildren();const link=document.createElement('a');link.className='sifa-staff-green';link.href='sifa-admin.html';link.textContent='Open Staff Console';slot.append(link);
       $('sifaStaffWorkspace').querySelector('a[href="sifa-classroom-manager.html"]').closest('section').hidden=!['administrator','coordinator','instructor'].includes(staffRole.role);
       if(noticeText)showMessage(noticeText,'success');else hideMessage();return;

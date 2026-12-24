@@ -1,6 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const url=Deno.env.get("SUPABASE_URL")??"", key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
-const origins=(Deno.env.get("SIFA_ALLOWED_ORIGINS")??"").split(",").map(x=>x.trim()).filter(Boolean), bucket="sifa-learning-materials", max=20*1024*1024;
+const OWNER_EMAIL="sifaglobalinstitute12@gmail.com";
+const origins=[...new Set([
+ ...(Deno.env.get("SIFA_ALLOWED_ORIGINS")??"").split(",").map(x=>x.trim()).filter(Boolean),
+ "https://sifaglobalinstitute.pages.dev","http://127.0.0.1:5500","http://127.0.0.1:5501","http://localhost:5501"
+])], bucket="sifa-learning-materials", max=20*1024*1024;
 const base={"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"};
 const s=(v:unknown,n=500)=>typeof v==="string"?v.trim().slice(0,n):"";
 function out(status:number,body:Record<string,unknown>,origin:string|null){return new Response(JSON.stringify(body),{status,headers:{...base,...(origin&&origins.includes(origin)?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})}})}
@@ -50,7 +54,14 @@ Deno.serve(async req=>{
    const {data:l,error:le}=await db.storage.from(bucket).createSignedUrl(r.storage_path,inline?3600:180,inline?{}:{download:r.original_filename});if(le)throw le;
    return out(200,{url:l.signedUrl},origin);
   }
-  const {data:role,error:re}=await db.from("sifa_staff_roles").select("role,active").eq("user_id",user.id).eq("active",true).maybeSingle();if(re||!role||!["administrator","coordinator","instructor"].includes(role.role))return out(403,{error:"Active SIFA administrator, coordinator, or instructor access is required."},origin);
+  const {data:role,error:re}=await db.from("sifa_staff_roles").select("role,active,is_owner,permissions").eq("user_id",user.id).eq("active",true).maybeSingle();
+  const staffPermissions=Array.isArray(role?.permissions)?role.permissions:[];
+  if(re||!role)return out(403,{error:"Classroom responsibility has not been assigned to this account."},origin);
+  const verifiedOwnerEmail=(user.email||"").trim().toLowerCase()===OWNER_EMAIL;
+  const ownerFlag=role.is_owner===true;
+  if(verifiedOwnerEmail!==ownerFlag)return out(503,{error:"SIFA owner access is not initialized. Apply the staff-permissions migration before using the staff classroom workspace."},origin);
+  const canManageClassroom=(ownerFlag&&verifiedOwnerEmail)||staffPermissions.includes("classroom");
+  if(!canManageClassroom)return out(403,{error:"Classroom responsibility has not been assigned to this account."},origin);
   // Staff previews are authorized by the existing active staff-role gate above.
   if(action==='staff-material-preview'){
    const {data:r,error}=await db.from('sifa_learning_materials').select('storage_path,content_type,original_filename').eq('id',s(b.id,80)).maybeSingle();if(error)throw error;if(!r)return out(404,{error:'Material not found.'},origin);
