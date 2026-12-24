@@ -77,6 +77,13 @@
 .sifa-staff-kicker{display:flex;align-items:center;gap:8px;color:#62d9a0;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .sifa-staff-hero h2{color:#fff;font-size:clamp(24px,3vw,34px);margin:12px 0 6px}
 .sifa-staff-hero p{color:#d6e3f0;margin:0}
+.sifa-staff-identity{display:flex;align-items:center;gap:16px;margin:14px 0 12px;min-width:0}
+.sifa-staff-avatar{position:relative;display:grid;place-items:center;flex:0 0 84px;width:84px;height:84px;aspect-ratio:1/1;box-sizing:border-box;overflow:hidden;border:3px solid #62d9a0;border-radius:50%;background:#dff5e9;color:#0b2545;font-size:24px;font-weight:850;letter-spacing:.02em}
+.sifa-staff-avatar img[data-staff-photo]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.sifa-staff-identity-copy{min-width:0}
+.sifa-staff-identity-copy h3{margin:0 0 4px;color:#fff;font-size:clamp(17px,2vw,21px);line-height:1.3;overflow-wrap:anywhere}
+.sifa-staff-identity-copy p{margin:0;color:#aee9ca;font-size:14px;font-weight:700;text-transform:capitalize}
+.sifa-staff-hero .sifa-staff-description{margin:14px 0 0;max-width:780px;line-height:1.6}
 .sifa-staff-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .sifa-staff-card{background:#f6f9fc;border:1px solid #dce6ef;border-radius:14px;padding:22px}
 .sifa-staff-card h3{margin:0 0 7px;color:#0b2545}
@@ -89,7 +96,7 @@
 .sifa-staff-back,.sifa-staff-reopen{border:1px solid #bfd0df;background:#fff;color:#0b2545;border-radius:10px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer}
 .sifa-staff-back:hover,.sifa-staff-reopen:hover{background:#edf4fa}
 .sifa-staff-reopen{justify-self:start}
-@media(max-width:650px){.sifa-staff-workspace{padding:14px}.sifa-staff-hero{padding:19px}.sifa-staff-cards{grid-template-columns:1fr}.sifa-staff-card a,.sifa-staff-back{width:100%}.sifa-staff-bottom{align-items:stretch;flex-direction:column}}
+@media(max-width:650px){.sifa-staff-workspace{padding:14px}.sifa-staff-hero{padding:19px}.sifa-staff-avatar{flex-basis:72px;width:72px;height:72px;font-size:21px}.sifa-staff-identity{gap:13px}.sifa-staff-cards{grid-template-columns:1fr}.sifa-staff-card a,.sifa-staff-back{width:100%}.sifa-staff-bottom{align-items:stretch;flex-direction:column}}
 </style>
 <link rel="icon" type="image/png" href="assets/sifa-logo.png">
 
@@ -231,8 +238,15 @@ body:has(#loginPanel[hidden]):has(#signupPanel[hidden]) main > .page-hero{
 <section id="sifaStaffWorkspace" class="sifa-staff-workspace" aria-label="SIFA authorized staff tools" hidden>
   <div class="sifa-staff-hero">
     <div class="sifa-staff-kicker"><span aria-hidden="true">◆</span> Authorized staff account</div>
-    <h2>SIFA Global Institute Administration</h2><h3 id="sifaStaffName" style="color:white;margin:10px 0 4px"></h3><p id="sifaStaffRole"></p>
-    <p>Secure access to institutional management tools. Permissions are verified by SIFA's protected backend.</p>
+    <h2>SIFA Global Institute Administration</h2>
+    <div class="sifa-staff-identity">
+      <div id="sifaStaffAvatar" class="sifa-staff-avatar" role="img" aria-label="Staff profile avatar">S</div>
+      <div class="sifa-staff-identity-copy">
+        <h3 id="sifaStaffName"></h3>
+        <p id="sifaStaffRole"></p>
+      </div>
+    </div>
+    <p class="sifa-staff-description">Secure access to institutional management tools. Permissions are verified by SIFA's protected backend.</p>
   </div>
   <div class="sifa-staff-cards">
     <section class="sifa-staff-card">

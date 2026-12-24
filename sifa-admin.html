@@ -97,16 +97,363 @@ body.sifa-workspace{background:linear-gradient(135deg,#e9f1f8,#f4f9f6 65%,#e9f3e
 .sifa-workspace .staff-toolbar :focus-visible,.sifa-workspace .cm-staff-toolbar :focus-visible{outline-color:#b9ef9d}
 @media(max-width:700px){.sifa-workspace .staff-filter{grid-template-columns:1fr}.sifa-workspace .sifa-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.sifa-workspace .admin-card,.sifa-workspace section.cm-card,.sifa-workspace section.admin-card{padding:16px}.sifa-workspace .staff-toolbar,.sifa-workspace .cm-staff-toolbar{gap:15px}.sifa-workspace .cm-form{grid-template-columns:1fr}.sifa-workspace .cm-wide{grid-column:1/-1}}
 </style>
-</head><body class="sifa-workspace"><header><div class="container nav"><a class="brand" href="index.html"><img src="assets/sifa-logo.png" alt="SIFA logo"><span>SIFA Global Institute<small>Restricted staff console</small></span></a>
 
-</div></header><main><section class="page-hero"><div class="container"><span class="eyebrow">Restricted access</span><h1 id="staffWelcome">Staff Administration Portal</h1><p>Manage admissions, academic operations and financial services. Access is restricted to authorized staff.</p></div></section><section><div class="container admin-shell"><div class="sifa-workspace-return" role="group" aria-label="Workspace navigation"><span class="sifa-workspace-label">Staff administration</span><div class="sifa-workspace-links">
+<style id="sifa-staff-management-design">
+.sifa-workspace .staff-console-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.sifa-workspace .staff-nav-group{min-width:0;padding:13px;border:1px solid #d9e5ef;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(7,26,51,.035)}
+.sifa-workspace .staff-nav-group>strong{display:block;margin:0 0 9px;color:#0b3158;font-size:13px;letter-spacing:.01em}
+.sifa-workspace .staff-nav-links{display:grid;gap:6px}
+.sifa-workspace .staff-console-nav .staff-nav-group a{display:flex;align-items:center;justify-content:flex-start;min-height:38px;padding:8px 10px;white-space:normal;text-align:left;flex:none;border:1px solid #e1eaf1;border-radius:9px;background:#f6f9fc;color:#163d60;font-size:13px;font-weight:750;box-shadow:none}
+.sifa-workspace .staff-console-nav .staff-nav-group a[aria-current=true]{background:#0b3158;color:#fff;border-color:#0b3158}
+.sifa-workspace .staff-nav-note{font-size:12px;color:#718397;padding:8px 10px}
+.sifa-workspace .staff-team-heading,.sifa-workspace .staff-members-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sifa-workspace .staff-team-heading h2{margin-bottom:5px}
+.sifa-workspace .staff-team-heading p{margin:0}
+.sifa-workspace .staff-team-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.sifa-workspace .staff-team-stat{padding:13px 16px;border:1px solid #dce7ef;border-radius:12px;background:#f4f8fc}
+.sifa-workspace .staff-team-stat strong{display:block;font-size:24px;color:#0b3158}
+.sifa-workspace .staff-team-stat small{color:#60778c}
+.sifa-workspace .staff-invite-panel{border:1px solid #d7e4ee;border-radius:14px;background:#fbfdff;overflow:hidden}
+.sifa-workspace .staff-invite-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer;list-style:none}
+.sifa-workspace .staff-invite-panel>summary::-webkit-details-marker{display:none}
+.sifa-workspace .staff-invite-panel>summary strong,.sifa-workspace .staff-invite-panel>summary small{display:block}
+.sifa-workspace .staff-invite-panel>summary strong{color:#0b3158}
+.sifa-workspace .staff-invite-panel>summary small{margin-top:3px;color:#6b7e91;font-size:12px;font-weight:500}
+.sifa-workspace .staff-add-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6f5eb;color:#13764a;font-size:22px;font-weight:700}
+.sifa-workspace .staff-invite-form{padding:18px;border-top:1px solid #e1eaf1}
+.sifa-workspace .staff-team-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sifa-workspace .staff-team-field{display:grid;gap:6px;color:#27455f;font-size:13px;font-weight:750}
+.sifa-workspace .staff-team-field input,.sifa-workspace .staff-team-field select{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd9e5;border-radius:9px;background:#fff;color:#102e49;font:inherit;font-weight:500}
+.sifa-workspace .staff-permission-picker{margin:16px 0 10px;padding:14px;border:1px solid #dce7ef;border-radius:12px}
+.sifa-workspace .staff-permission-picker legend{padding:0 7px;color:#0b3158;font-size:13px;font-weight:800}
+.sifa-workspace .staff-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sifa-workspace .staff-permission-option{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #e0e9f0;border-radius:10px;background:#fff;cursor:pointer}
+.sifa-workspace .staff-permission-option input{margin-top:3px;accent-color:#16834c;flex:none}
+.sifa-workspace .staff-permission-copy strong,.sifa-workspace .staff-permission-copy small{display:block}
+.sifa-workspace .staff-permission-copy strong{font-size:13px;color:#173d5e}
+.sifa-workspace .staff-permission-copy small{margin-top:3px;color:#6a7e91;font-size:11px;line-height:1.4}
+.sifa-workspace .staff-invite-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sifa-workspace .staff-invite-footer p{margin:0}
+.sifa-workspace .staff-members-heading{margin:22px 0 10px}
+.sifa-workspace .staff-members-heading h3{margin:0;color:#0b3158}
+.sifa-workspace .staff-members-heading p{margin:0}
+.sifa-workspace .staff-members-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sifa-workspace .staff-member-card{min-width:0;padding:15px;border:1px solid #dbe6ef;border-radius:13px;background:#fff}
+.sifa-workspace .staff-member-card.is-inactive{background:#f7f8fa;opacity:.88}
+.sifa-workspace .staff-member-head{display:flex;align-items:center;gap:11px;min-width:0}
+.sifa-workspace .staff-member-avatar{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;overflow:hidden;border-radius:50%;background:#e2f2e8;color:#145c3a;font-size:15px;font-weight:850}
+.sifa-workspace .staff-member-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.sifa-workspace .staff-member-identity{display:grid;gap:3px;min-width:0;flex:1}
+.sifa-workspace .staff-member-identity strong{color:#0b3158;font-size:14px;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-identity span,.sifa-workspace .staff-member-identity small{color:#64798d;font-size:12px;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-status{padding:5px 9px;border-radius:20px;background:#f0f2f4;color:#58697a;font-size:11px;font-weight:800;white-space:nowrap}
+.sifa-workspace .staff-member-status.is-active{background:#e8f6ed;color:#167448}
+.sifa-workspace .staff-member-edit{margin-top:13px;border-top:1px solid #e5edf3;padding-top:10px}
+.sifa-workspace .staff-member-edit summary{cursor:pointer;color:#176344;font-size:12px;font-weight:800}
+.sifa-workspace .staff-member-form{display:grid;gap:10px;padding-top:12px}
+.sifa-workspace .staff-member-form .staff-permission-grid{grid-template-columns:1fr}
+.sifa-workspace .staff-member-form .staff-permission-option{padding:8px}
+.sifa-workspace .staff-member-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sifa-workspace .staff-member-actions button{min-height:38px;padding:8px 12px;font-size:12px}
+.sifa-workspace .staff-member-actions .is-danger{background:#fff2f0!important;color:#9b342b!important;border-color:#f0c9c3!important}
+.sifa-workspace .staff-member-actions .is-positive{background:#eaf6ef!important;color:#16633e!important;border-color:#c4e4d0!important}
+@media(max-width:900px){.sifa-workspace .staff-console-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sifa-workspace .staff-members-list{grid-template-columns:1fr}}
+@media(max-width:600px){.sifa-workspace .staff-console-nav{grid-template-columns:1fr 1fr;gap:8px}.sifa-workspace .staff-nav-group{padding:10px}.sifa-workspace .staff-team-form-grid,.sifa-workspace .staff-permission-grid,.sifa-workspace .staff-team-stats{grid-template-columns:1fr}.sifa-workspace .staff-invite-form{padding:13px}.sifa-workspace .staff-team-heading .btn{width:100%}}
+</style>
+
+<style id="sifa-staff-console-organization-v4">
+.sifa-workspace .staff-workspace-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:20px 0 10px}
+.sifa-workspace .staff-workspace-heading h2{margin:3px 0 4px;color:#0b3158;font-size:clamp(19px,2.3vw,25px)}
+.sifa-workspace .staff-workspace-heading p{margin:0;color:#52697d;font-size:13px}
+.sifa-workspace .staff-console-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.sifa-workspace .staff-nav-group{display:block;min-width:0;margin:0;border:1px solid #d3e0e9;border-radius:14px;background:#fff;box-shadow:0 5px 18px #0b31580a;overflow:hidden}
+.sifa-workspace .staff-nav-group>summary{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;padding:14px 15px;cursor:pointer;list-style:none;color:#0b3158}
+.sifa-workspace .staff-nav-group>summary::-webkit-details-marker{display:none}
+.sifa-workspace .staff-nav-index{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e5f3eb;color:#137347;font-weight:850;font-size:12px}
+.sifa-workspace .staff-nav-title{font-weight:800;font-size:14px;line-height:1.25}
+.sifa-workspace .staff-nav-hint{grid-column:2;color:#61768a;font-size:11px;line-height:1.35}
+.sifa-workspace .staff-nav-group>summary:after{content:"+";grid-column:3;grid-row:1/3;justify-self:end;color:#16834b;font-size:22px;font-weight:500}
+.sifa-workspace .staff-nav-group[open]>summary{background:#f2f7fb;border-bottom:1px solid #e0e9ef}
+.sifa-workspace .staff-nav-group[open]>summary:after{content:"−"}
+.sifa-workspace .staff-nav-links{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 14px}
+.sifa-workspace .staff-nav-links a{display:inline-flex;align-items:center;min-height:36px;padding:8px 12px;border:1px solid #d4e2eb;border-radius:9px;background:#edf4f9;color:#123b5d;text-decoration:none;font-size:12px;font-weight:750;line-height:1.25}
+.sifa-workspace .staff-nav-links a:hover{background:#e5f4eb;border-color:#a9d7bb;color:#0d603a}
+.sifa-workspace .staff-nav-links a[aria-current=true]{background:#0b3158;color:#fff;border-color:#0b3158;box-shadow:inset 0 -3px #80d64b}
+.sifa-workspace .staff-nav-group[hidden],.sifa-workspace .staff-nav-group.hidden{display:none!important}
+.sifa-workspace .staff-team-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sifa-workspace .staff-team-heading h2{margin:3px 0;color:#0b3158}
+.sifa-workspace .staff-invite-panel{border:1px solid #cbded3;border-radius:13px;background:#f2f8f4;margin:16px 0;padding:0 15px}
+.sifa-workspace .staff-invite-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:15px 0;color:#0b3158}
+.sifa-workspace .staff-invite-panel>summary::-webkit-details-marker{display:none}
+.sifa-workspace .staff-invite-panel>summary small{display:block;color:#60778a;font-weight:500;margin-top:3px}
+.sifa-workspace .staff-add-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#16834b;color:white;font-size:22px}
+.sifa-workspace .staff-invite-panel[open] .staff-add-mark{transform:rotate(45deg)}
+.sifa-workspace .staff-invite-form{border-top:1px solid #d6e5dc;padding:15px 0 17px}
+.sifa-workspace .staff-member-card{border:1px solid #d6e2eb;border-radius:13px;background:#fff;padding:14px;margin:10px 0;box-shadow:0 4px 14px #0b315808}
+.sifa-workspace .staff-member-head{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:13px;align-items:center}
+.sifa-workspace .staff-member-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e4f1e9;color:#0b3158;font-size:18px;font-weight:850;border:3px solid #d0e7d8}
+.sifa-workspace .staff-member-avatar img{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.sifa-workspace .staff-member-identity{display:grid;gap:3px;min-width:0}
+.sifa-workspace .staff-member-identity strong{color:#0b3158;font-size:15px;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-identity span,.sifa-workspace .staff-member-identity small{color:#60768a;font-size:12px;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-status{white-space:nowrap;padding:5px 9px;border-radius:999px;background:#f1f3f5;color:#536475;font-size:11px;font-weight:800}
+.sifa-workspace .staff-member-status.is-active{background:#e7f5eb;color:#147044}
+.sifa-workspace .staff-member-edit{border-top:1px solid #e5edf2;margin-top:12px;padding-top:8px}
+.sifa-workspace .staff-member-edit>summary{cursor:pointer;color:#126341;font-weight:750;font-size:13px;padding:8px 0}
+.sifa-workspace .staff-permission-picker{border:1px solid #d6e3eb;border-radius:11px;padding:12px;margin:12px 0}
+.sifa-workspace .staff-permission-picker legend{padding:0 6px;color:#0b3158;font-weight:800;font-size:13px}
+.sifa-workspace .staff-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sifa-workspace .staff-permission-option{display:flex;align-items:flex-start;gap:9px;border:1px solid #dce7ed;border-radius:9px;background:#f8fbfd;padding:10px;min-width:0}
+.sifa-workspace .staff-permission-option input{margin-top:3px;accent-color:#16834b}
+.sifa-workspace .staff-permission-copy{display:grid;gap:3px;min-width:0}
+.sifa-workspace .staff-permission-copy strong{color:#153d5d;font-size:12px}
+.sifa-workspace .staff-permission-copy small{color:#65798b;font-size:11px;line-height:1.35}
+.sifa-workspace .staff-activity-item{border:1px solid #d9e4eb;border-left:4px solid #16834b;border-radius:10px;padding:13px;margin:9px 0;background:#fff}
+.sifa-workspace .staff-activity-item h3{margin:0 0 5px;color:#0b3158;font-size:14px}
+.sifa-workspace .staff-activity-meta{color:#62778a;font-size:12px}
+.sifa-workspace .staff-activity-item p{margin:7px 0 0;color:#334e64;font-size:13px}
+@media(max-width:760px){
+ .sifa-workspace .staff-console-nav{grid-template-columns:1fr}
+ .sifa-workspace .staff-member-head{grid-template-columns:56px minmax(0,1fr);gap:10px}
+ .sifa-workspace .staff-member-avatar{width:56px;height:56px;flex-basis:56px}
+ .sifa-workspace .staff-member-status{grid-column:2;justify-self:start}
+ .sifa-workspace .staff-member-permissions{margin-left:0}
+ .sifa-workspace .staff-permission-grid{grid-template-columns:1fr}
+}
+
+.sifa-workspace .staff-member-permissions{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 2px 77px}
+.sifa-workspace .staff-permission-chip{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#edf4f9;color:#164568;border:1px solid #d7e5ef;font-size:10px;font-weight:750}
+.sifa-workspace .staff-permission-chip.is-owner{background:#e7f5eb;border-color:#c1e2cd;color:#12623e}
+.sifa-workspace .staff-permission-chip.is-empty{background:#f4f5f6;color:#697987}
+</style>
+
+
+<style id="sifa-staff-console-final-layout-v5">
+/* Keep the owner workspace balanced on desktop and compact on smaller screens. */
+.sifa-workspace .staff-console-nav{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+  align-items:stretch;
+}
+.sifa-workspace .staff-nav-group{height:100%;box-sizing:border-box}
+.sifa-workspace .staff-nav-links{align-content:start}
+.sifa-workspace .staff-members-list{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));
+  align-items:stretch;
+}
+.sifa-workspace .staff-member-card{
+  display:flex;flex-direction:column;height:100%;min-width:0;box-sizing:border-box;
+}
+.sifa-workspace .staff-member-card>p:last-child{margin-top:auto}
+/* styles.css intentionally gives ordinary text inputs width:100%; checkboxes must not inherit that. */
+.sifa-workspace #admin-team .staff-permission-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+}
+.sifa-workspace #admin-team .staff-permission-option{
+  display:grid!important;
+  grid-template-columns:18px minmax(0,1fr);
+  align-items:start;
+  gap:10px;
+  width:100%;min-width:0;min-height:70px;
+  box-sizing:border-box;
+}
+.sifa-workspace #admin-team .staff-permission-option:hover{border-color:#a9c8d9}
+.sifa-workspace #admin-team .staff-permission-option:has(>input:checked){background:#eef8f1;border-color:#b6ddc4}
+.sifa-workspace #admin-team .staff-permission-option>input[type="checkbox"]{
+  display:block;
+  width:18px!important;min-width:18px!important;max-width:18px!important;
+  height:18px!important;min-height:18px!important;max-height:18px!important;
+  margin:2px 0 0!important;padding:0!important;
+  box-sizing:border-box;flex:none;accent-color:#16834b;
+}
+.sifa-workspace #admin-team .staff-member-form .staff-permission-grid{grid-template-columns:1fr}
+.sifa-workspace #admin-team .staff-permission-copy{
+  display:block;min-width:0;width:100%;
+  overflow-wrap:anywhere;word-break:normal;
+}
+.sifa-workspace #admin-team .staff-permission-copy strong{
+  display:block;font-size:13px;line-height:1.35;
+}
+.sifa-workspace #admin-team .staff-permission-copy small{
+  display:block;margin-top:4px;font-size:11px;line-height:1.45;
+}
+.sifa-workspace .staff-filter[hidden]{display:none!important}
+.sifa-workspace .staff-team-stat{height:100%;box-sizing:border-box}
+.sifa-workspace .staff-team-stat small{display:block;line-height:1.4}
+@media(max-width:760px){
+  .sifa-workspace .staff-console-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sifa-workspace .staff-members-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sifa-workspace #admin-team .staff-permission-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .sifa-workspace .staff-console-nav,
+  .sifa-workspace .staff-members-list,
+  .sifa-workspace .staff-team-stats,
+  .sifa-workspace .staff-team-form-grid{grid-template-columns:1fr}
+  .sifa-workspace #admin-team .staff-permission-option{min-height:0}
+  .sifa-workspace .staff-invite-footer{align-items:stretch}
+  .sifa-workspace .staff-invite-footer .btn{width:100%}
+}
+</style>
+
+
+<style id="sifa-staff-console-owner-controls-v6">
+/* Owner team controls: compact, aligned cards and clear account actions. */
+.sifa-workspace .staff-console-nav{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+  align-items:start;
+}
+.sifa-workspace .staff-nav-group{height:auto;align-self:start}
+.sifa-workspace .staff-nav-group>summary{min-height:66px;box-sizing:border-box}
+.sifa-workspace .staff-members-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
+  align-items:stretch;
+  gap:14px;
+}
+.sifa-workspace .staff-member-card{
+  min-width:0;min-height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:12px;
+  padding:17px;border:1px solid #d7e3ec;border-radius:15px;
+  background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);
+  box-shadow:0 5px 16px rgba(7,26,51,.045);
+}
+.sifa-workspace .staff-member-card.is-inactive{background:#f7f9fb;border-color:#d9e0e6}
+.sifa-workspace .staff-member-head{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px}
+.sifa-workspace .staff-member-avatar{width:54px;height:54px;min-width:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e8f2f8;color:#0b3158;font-weight:850}
+.sifa-workspace .staff-member-avatar img{width:100%;height:100%;object-fit:cover}
+.sifa-workspace .staff-member-identity{min-width:0;display:grid;gap:3px}
+.sifa-workspace .staff-member-identity strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-identity span,.sifa-workspace .staff-member-identity small{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.sifa-workspace .staff-member-status{white-space:nowrap}
+.sifa-workspace .staff-member-permissions{display:flex;flex-wrap:wrap;gap:6px;align-content:start;min-height:30px}
+.sifa-workspace .staff-member-edit{
+  margin-top:auto;border:1px solid #dce7ef;border-radius:11px;background:#f7fafc;overflow:hidden
+}
+.sifa-workspace .staff-member-edit>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  list-style:none;cursor:pointer;padding:12px 13px;color:#0b3158;font-size:13px;font-weight:800
+}
+.sifa-workspace .staff-member-edit>summary::-webkit-details-marker{display:none}
+.sifa-workspace .staff-member-edit>summary:after{content:"+";font-size:20px;color:#16834c}
+.sifa-workspace .staff-member-edit[open]>summary{background:#edf4f9;border-bottom:1px solid #dce7ef}
+.sifa-workspace .staff-member-edit[open]>summary:after{content:"−"}
+.sifa-workspace .staff-member-form{padding:13px;gap:11px}
+.sifa-workspace .staff-member-form .staff-permission-picker{margin:2px 0 0;background:#fff}
+.sifa-workspace .staff-member-form .staff-permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sifa-workspace .staff-member-form .staff-permission-option{min-height:0;padding:9px}
+.sifa-workspace .staff-member-form input[readonly]{background:#edf2f6;color:#62778a;cursor:not-allowed}
+.sifa-workspace .staff-member-email-note{margin:-5px 0 0;color:#687d90;font-size:11px;line-height:1.4}
+.sifa-workspace .staff-member-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sifa-workspace .staff-member-actions button{min-height:39px;border-radius:9px}
+.sifa-workspace .staff-member-actions .is-danger{
+  background:#fff3f1!important;color:#96382f!important;border:1px solid #efc9c3!important
+}
+.sifa-workspace .staff-member-actions .is-danger:hover{background:#ffe8e4!important}
+.sifa-workspace .staff-refresh-spinner{
+  display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;
+  border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+  animation:sifa-staff-spin .75s linear infinite
+}
+@keyframes sifa-staff-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sifa-workspace .staff-refresh-spinner{animation:none}}
+.sifa-workspace .staff-team-accounts-panel{margin-top:18px;border:1px solid #d5e2eb;border-radius:14px;background:#fff;overflow:hidden}
+.sifa-workspace .staff-team-accounts-panel>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:12px;padding:15px 17px;cursor:pointer;list-style:none}
+.sifa-workspace .staff-team-accounts-panel>summary::-webkit-details-marker{display:none}
+.sifa-workspace .staff-team-accounts-panel>summary strong,.sifa-workspace .staff-team-accounts-panel>summary small{display:block}
+.sifa-workspace .staff-team-accounts-panel>summary strong{color:#0b3158;font-size:14px}
+.sifa-workspace .staff-team-accounts-panel>summary small{margin-top:3px;color:#657a8d;font-size:11px;line-height:1.4}
+.sifa-workspace .staff-team-panel-count{padding:5px 9px;border-radius:20px;background:#edf5f9;color:#244b68;font-size:11px;font-weight:800;white-space:nowrap}
+.sifa-workspace .staff-team-accounts-mark{color:#16834c;font-size:21px;text-align:center}.sifa-workspace .staff-team-accounts-mark:after{content:'+'}
+.sifa-workspace .staff-team-accounts-panel[open]>summary{background:#f1f7fb;border-bottom:1px solid #dce7ef}
+.sifa-workspace .staff-team-accounts-panel[open] .staff-team-accounts-mark:after{content:"−"}
+.sifa-workspace .staff-team-accounts-body{padding:15px}
+@media(max-width:620px){
+  .sifa-workspace .staff-member-head{grid-template-columns:48px minmax(0,1fr);gap:10px}
+  .sifa-workspace .staff-member-avatar{width:48px;height:48px;min-width:48px}
+  .sifa-workspace .staff-member-status{grid-column:2;justify-self:start}
+  .sifa-workspace .staff-member-form .staff-permission-grid{grid-template-columns:1fr}
+  .sifa-workspace .staff-member-actions button{flex:1 1 100%}
+}
+</style>
+
+
+<style id="sifa-console-refresh-and-status-v6">
+/* Console-wide refresh control */
+.sifa-workspace #staffPageRefresh{background:#0b3158!important;color:#fff!important;border-color:#0b3158!important}
+.sifa-workspace #staffPageRefresh:hover{background:#12466a!important;color:#fff!important}
+.sifa-workspace #staffPageRefresh[aria-busy="true"]{opacity:.88;cursor:wait}
+.sifa-workspace .staff-workspace-return{border-left:4px solid #16834c}
+/* Clear SIFA identity across the three workspace groups. */
+.sifa-workspace .staff-nav-group:nth-child(1){border-top:4px solid #287bb5}
+.sifa-workspace .staff-nav-group:nth-child(2){border-top:4px solid #16834c}
+.sifa-workspace .staff-nav-group:nth-child(3){border-top:4px solid #0b3158}
+.sifa-workspace .staff-nav-group>summary{min-height:68px}
+.sifa-workspace .staff-nav-hint{letter-spacing:.01em}
+/* Payment receipt status groups: closed by default and clearly differentiated. */
+.sifa-workspace .sifa-receipt-group{border:1px solid #d6e2eb!important;border-radius:12px!important;margin:12px 0!important;overflow:hidden}
+.sifa-workspace .sifa-receipt-group>summary{padding:14px 16px!important;font-weight:800;cursor:pointer;list-style:none}
+.sifa-workspace .sifa-receipt-group>summary::-webkit-details-marker{display:none}
+.sifa-workspace .sifa-receipt-group>summary:after{content:'+';float:right;font-size:20px;line-height:1}
+.sifa-workspace .sifa-receipt-group[open]>summary:after{content:'−'}
+.sifa-workspace .sifa-receipt-pending>summary{background:#fff4db!important;color:#80500b!important;border-left:5px solid #d5a13a}
+.sifa-workspace .sifa-receipt-approved>summary{background:#e7f5ec!important;color:#12623e!important;border-left:5px solid #16834c}
+.sifa-workspace .sifa-receipt-rejected>summary{background:#fff0ef!important;color:#96382f!important;border-left:5px solid #b94a43}
+.sifa-workspace .sifa-receipt-other>summary{background:#edf3f8!important;color:#244b68!important;border-left:5px solid #287bb5}
+.sifa-workspace .sifa-receipt-group .sifa-receipt-group-body{padding:12px 14px;background:#fff}
+.sifa-workspace .staff-member-edit>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:9px;background:#edf5f9;color:#0b3158}
+.sifa-workspace .staff-member-edit[open]>summary{background:#e7f5ec;color:#12623e}
+.sifa-workspace .staff-member-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sifa-workspace .staff-member-actions button{min-height:40px}
+.sifa-workspace .staff-member-status.is-pending{background:#fff4db;color:#80500b;border:1px solid #efd99d}
+.sifa-workspace .staff-member-card.is-pending{border-color:#e8d5a5;background:#fffefa}
+.sifa-workspace .staff-member-pending-note{margin:12px 0;padding:11px 13px;border-left:4px solid #d5a13a;border-radius:8px;background:#fff8e8;color:#765315;font-size:12px;line-height:1.6}
+.sifa-workspace .staff-member-actions button:disabled{opacity:.7;cursor:not-allowed}
+.sifa-workspace .staff-invite-footer{align-items:center}
+@media(max-width:700px){
+ .sifa-workspace #staffPageRefresh{width:100%}
+ .sifa-workspace .staff-workspace-return .sifa-workspace-links{grid-template-columns:1fr}
+ .sifa-workspace .staff-member-actions button{flex:1 1 100%}
+}
+</style>
+
+</head><body class="sifa-workspace"><header><div class="container nav"><a class="brand" href="index.html"><img src="assets/sifa-logo.png" alt="SIFA logo"><span>SIFA Global Institute<small id="staffBrandLabel">Secure staff workspace</small></span></a>
+
+</div></header><main><section class="page-hero"><div class="container"><span class="eyebrow" id="staffHeroEyebrow">Secure staff access</span><h1 id="staffWelcome">Staff Administration Portal</h1><p id="staffHeroDescription">Secure access to SIFA institutional operations.</p></div></section><section><div class="container admin-shell"><div class="sifa-workspace-return" role="group" aria-label="Workspace navigation"><span class="sifa-workspace-label">Staff administration</span><div class="sifa-workspace-links">
   <a href="student-portal.html" class="btn btn-secondary">
     ← Back to Student Portal
   </a>
-  <a href="index.html">
-    Public website
-  </a>
-</div></div><div id="adminMessage" class="admin-message" role="status" data-sifa-startup="true" data-sifa-busy="true">Opening administration workspace…</div><noscript><p>JavaScript is required to open this secure workspace.</p></noscript><script>setTimeout(function(){var n=document.getElementById('adminMessage');if(n&&n.hasAttribute('data-sifa-startup')){n.removeAttribute('data-sifa-busy');n.textContent='Workspace is taking longer than expected. Reload this page to try again.';}},30000);</script><section id="loginCard" class="admin-card"><h2>Staff sign in</h2><form id="loginForm" class="admin-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary" type="submit">Sign in</button></form></section><section id="console" class="hidden"><div class="admin-card staff-toolbar"><div class="staff-person"><div id="staffAvatar" class="staff-avatar">S</div><div><span id="staffIdentity">Staff account</span><small id="staffRole"></small><small id="staffEmail"></small></div></div><div class="sifa-staff-account-actions"><a class="btn btn-secondary" href="sifa-staff-account.html">Staff Account Settings</a><button class="btn btn-secondary" id="signOut" type="button">Sign out</button></div><a id="staffClassroom" class="btn btn-secondary" href="sifa-classroom-manager.html">Classroom materials</a></div><div id="staffKpis" class="staff-kpis" aria-label="Loaded record counts"></div><nav class="sifa-shortcuts" aria-label="Staff management sections"><a href="#admin-applications"><span class="sifa-num">01 / ADMISSIONS</span>Applications<small>Review applications</small></a><a href="#admin-scholarships"><span class="sifa-num">02 / FINANCIAL AID</span>Scholarships<small>Review requests</small></a><a href="#admin-enrollments"><span class="sifa-num">03 / STUDENTS</span>Enrollments<small>Monthly invoices</small></a><a href="#admin-certificates"><span class="sifa-num">04 / CREDENTIALS</span>Certificates<small>Certificate registry</small></a><a href="#admin-payment-quotes"><span class="sifa-num">05 / PAYMENTS</span>Payment quotes<small>Approve payment options</small></a><a href="#admin-receipts"><span class="sifa-num">06 / FINANCE</span>Receipts<small>Verify payments</small></a></nav><div class="staff-filter"><input id="staffSearch" type="search" placeholder="Search loaded records by name, reference or program" aria-label="Search loaded records"><select id="staffStatus" aria-label="Filter by status"><option value="">All statuses</option></select><button id="staffRefresh" class="btn btn-secondary" type="button">Refresh section</button></div><div hidden><button id="refreshApps"></button><button id="refreshReceipts"></button><button id="refreshEnrollments"></button><button id="refreshScholarships"></button><button id="refreshCertificates"></button></div><div class="admin-card" id="admin-applications"><h2>Applications</h2><div id="applications" class="admin-list">Load applications to begin.</div></div><div class="admin-card" id="admin-scholarships"><h2>Scholarship requests</h2><div id="scholarships" class="admin-list">Load scholarship requests to begin.</div></div><div class="admin-card" id="admin-enrollments"><h2>Enrollments and monthly invoices</h2><div id="enrollments" class="admin-list">Load enrollments to begin.</div></div><div class="admin-card" id="admin-certificates"><h2>Certificate registry</h2><div id="certificates" class="admin-list">Load certificate records to begin.</div></div><div class="admin-card" id="admin-payment-quotes" aria-labelledby="paymentQuoteHeading">
+  <a href="index.html">Public website</a>
+  <button id="staffPageRefresh" class="btn btn-secondary" type="button" aria-label="Refresh the entire staff console">↻ Refresh console</button>
+</div></div><div id="adminMessage" class="admin-message" role="status" data-sifa-startup="true" data-sifa-busy="true">Opening administration workspace…</div><noscript><p>JavaScript is required to open this secure workspace.</p></noscript><script>setTimeout(function(){var n=document.getElementById('adminMessage');if(n&&n.hasAttribute('data-sifa-startup')){n.removeAttribute('data-sifa-busy');n.textContent='Workspace is taking longer than expected. Reload this page to try again.';}},30000);</script><section id="loginCard" class="admin-card"><h2>Staff sign in</h2><form id="loginForm" class="admin-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary" type="submit">Sign in</button></form></section><section id="console" class="hidden"><div class="admin-card staff-toolbar"><div class="staff-person"><div id="staffAvatar" class="staff-avatar">S</div><div><span id="staffIdentity">Staff account</span><small id="staffRole"></small><small id="staffEmail"></small></div></div><div class="sifa-staff-account-actions"><a class="btn btn-secondary" href="sifa-staff-account.html">Staff Account Settings</a><button class="btn btn-secondary" id="signOut" type="button">Sign out</button></div><a id="staffClassroom" class="btn btn-secondary" href="sifa-classroom-manager.html">Classroom materials</a></div><div id="staffKpis" class="staff-kpis" aria-label="Loaded record counts"></div><div class="staff-workspace-heading">
+  <div><span class="sifa-panel-label">WORKSPACE</span><h2>Institutional operations</h2></div>
+</div>
+<nav class="sifa-shortcuts staff-console-nav" aria-label="Staff workspaces">
+  <details class="staff-nav-group">
+    <summary><span class="staff-nav-index">01</span><span class="staff-nav-title">Admissions &amp; student services</span><span class="staff-nav-hint">Admissions · students · certificates</span></summary>
+    <div class="staff-nav-links">
+      <a href="#admin-applications">Applications</a>
+      <a href="#admin-scholarships">Scholarships</a>
+      <a href="#admin-enrollments">Enrollments</a>
+      <a href="#admin-certificates">Certificates</a>
+    </div>
+  </details>
+  <details class="staff-nav-group">
+    <summary><span class="staff-nav-index">02</span><span class="staff-nav-title">Finance &amp; payments</span><span class="staff-nav-hint">Quotes · receipts</span></summary>
+    <div class="staff-nav-links">
+      <a href="#admin-payment-quotes">Payment quotes</a>
+      <a href="#admin-receipts">Payment receipts</a>
+    </div>
+  </details>
+  <details class="staff-nav-group hidden" id="teamAccessGroup">
+    <summary><span class="staff-nav-index">03</span><span class="staff-nav-title">People &amp; access</span><span class="staff-nav-hint">Team · access</span></summary>
+    <div class="staff-nav-links">
+      <a id="teamAccessNav" class="hidden" href="#admin-team">Team &amp; permissions</a>
+      <a id="staffActivityNav" class="hidden" href="#admin-activity">Access activity</a>
+    </div>
+  </details>
+</nav>
+<div id="staffNoAccess" class="admin-message hidden" role="status">No responsibilities have been assigned to this account. Contact the SIFA owner.</div><div class="staff-filter"><input id="staffSearch" type="search" placeholder="Search loaded records by name, reference or program" aria-label="Search loaded records"><select id="staffStatus" aria-label="Filter by status"><option value="">All statuses</option></select><button id="staffRefresh" class="btn btn-secondary" type="button">Refresh section</button></div><div hidden><button id="refreshApps" type="button"></button><button id="refreshReceipts" type="button"></button><button id="refreshEnrollments" type="button"></button><button id="refreshScholarships" type="button"></button><button id="refreshCertificates" type="button"></button><button id="refreshStaffActivity" type="button"></button></div><div class="admin-card" id="admin-applications"><h2>Applications</h2><div id="applications" class="admin-list">Load applications to begin.</div></div><div class="admin-card" id="admin-scholarships"><h2>Scholarship requests</h2><div id="scholarships" class="admin-list">Load scholarship requests to begin.</div></div><div class="admin-card" id="admin-enrollments"><h2>Enrollments and monthly invoices</h2><div id="enrollments" class="admin-list">Load enrollments to begin.</div></div><div class="admin-card" id="admin-certificates"><h2>Certificate registry</h2><div id="certificates" class="admin-list">Load certificate records to begin.</div></div><div class="admin-card" id="admin-payment-quotes" aria-labelledby="paymentQuoteHeading">
 <h2 id="paymentQuoteHeading">Payment quote approvals</h2>
 <p class="small-muted">Administrator-only. Approve an exact payable amount in RWF, TRY or USD for an existing unpaid invoice. Approving a quote does not confirm a payment or grant classroom access.</p>
 <div id="quoteMessage" class="admin-message" role="status">Payment quote management is being connected to the staff API. Do not issue quotes from this form yet.</div>
@@ -121,7 +468,44 @@ body.sifa-workspace{background:linear-gradient(135deg,#e9f1f8,#f4f9f6 65%,#e9f3e
 <button id="quoteApproveButton" class="btn btn-primary" type="submit" disabled>Approve payment quote — not yet connected</button>
 </form>
 <p class="small-muted">Security: the server must independently verify the administrator, invoice eligibility, approved rate, expiry, and one-active-quote limit.</p>
-</div><div class="admin-card" id="admin-receipts"><h2>Payment receipts</h2><div id="receipts" class="admin-list">Load receipts to begin.</div></div></section><p class="small-muted">Do not link this page from public navigation. Never share administrator credentials or service-role keys. The page alone does not grant staff privileges.</p></div></section></main><footer class="sifa-unified-footer" aria-label="SIFA Global Institute footer">
+</div><div class="admin-card" id="admin-receipts"><h2>Payment receipts</h2><div id="receipts" class="admin-list">Load receipts to begin.</div></div>
+<div class="admin-card hidden" id="admin-team">
+  <div class="staff-team-heading"><div><p class="sifa-panel-label">Owner workspace</p><h2>Team &amp; permissions</h2></div><button id="staffTeamRefresh" class="btn btn-secondary" type="button">Refresh team</button></div>
+  <div id="staffTeamMessage" class="admin-message" role="status">Only the SIFA owner can manage team accounts.</div>
+  <div class="staff-team-stats"><div class="staff-team-stat"><strong id="staffTeamCount">—</strong><small>Active staff</small></div><div class="staff-team-stat"><strong id="staffTeamTotal">—</strong><small>Total accounts</small></div></div>
+  <details class="staff-invite-panel">
+    <summary><span><strong>Invite staff member</strong><small>Send a secure email invitation</small></span><span class="staff-add-mark">+</span></summary>
+    <form id="staffInviteForm" class="staff-invite-form">
+      <div class="staff-team-form-grid">
+        <label class="staff-team-field">Full name<input name="full_name" type="text" autocomplete="name" maxlength="160" required placeholder="Full name"></label>
+        <label class="staff-team-field">Email address<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"></label>
+        <label class="staff-team-field">Position title<input name="position_title" type="text" maxlength="120" placeholder="e.g. Country Coordinator"></label>
+        <label class="staff-team-field">Account type<select name="role" required><option value="administrator">Administrator</option><option value="coordinator">Team leader / Coordinator</option><option value="finance_reviewer">Finance officer / reviewer</option><option value="instructor">Instructor / staff member</option></select></label>
+      </div>
+      <fieldset class="staff-permission-picker"><legend>Assign responsibilities</legend><div class="staff-permission-grid">
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="admissions"><span class="staff-permission-copy"><strong>Admissions</strong><small>Applications and applicant documents</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="scholarships"><span class="staff-permission-copy"><strong>Scholarships</strong><small>Scholarship requests and decisions</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="students"><span class="staff-permission-copy"><strong>Students</strong><small>Enrollments and student access</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="certificates"><span class="staff-permission-copy"><strong>Certificates</strong><small>Certificate issue and registry</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="payments"><span class="staff-permission-copy"><strong>Payment approvals</strong><small>Payment quote approvals</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="finance"><span class="staff-permission-copy"><strong>Finance</strong><small>Receipts, reviews and invoices</small></span></label>
+        <label class="staff-permission-option"><input type="checkbox" name="permissions" value="classroom"><span class="staff-permission-copy"><strong>Classroom</strong><small>Learning materials and resources</small></span></label>
+      </div></fieldset>
+      <div class="staff-invite-footer"><span class="small-muted">Choose responsibilities to grant access.</span><button class="btn btn-primary" type="submit">Send invitation</button></div>
+    </form>
+  </details>
+  <details class="staff-team-accounts-panel">
+    <summary><span><strong>Team accounts</strong></span><span id="staffTeamPanelCount" class="staff-team-panel-count">— accounts</span><span class="staff-team-accounts-mark">+</span></summary>
+    <div class="staff-team-accounts-body">
+            <div id="staffMembersList" class="staff-members-list"><p class="small-muted">Team accounts will appear here.</p></div>
+    </div>
+  </details>
+</div>
+<div class="admin-card hidden" id="admin-activity">
+  <div class="staff-team-heading"><div><p class="sifa-panel-label">OWNER WORKSPACE</p><h2>Staff access activity</h2><p class="small-muted">A record of invitations, permission changes and account status changes.</p></div><button id="staffActivityRefresh" class="btn btn-secondary" type="button">Refresh activity</button></div>
+  <div id="activity" class="admin-list"><p class="small-muted">Staff activity will appear here.</p></div>
+</div>
+</section><p class="small-muted">Private staff workspace · Never share passwords or access keys.</p></div></section></main><footer class="sifa-unified-footer" aria-label="SIFA Global Institute footer">
   <div class="sifa-footer-columns">
     <div><img class="sifa-footer-mark" src="assets/sifa-logo.webp" alt="SIFA Global Institute" width="100" height="100"><h3>SIFA Global Institute</h3><p>Empowering Financial Professionals Through Technology.</p><p class="sifa-footer-motto">Learn. Practice. Grow.</p></div>
     <div><h3>Explore</h3><a href="about.html">About SIFA</a><a href="founder.html">Founder</a><a href="courses.html">Courses</a><a href="learning.html">Learning</a><a href="resources.html">Resources</a><a href="ai-support.html">SIFA AI</a></div>
