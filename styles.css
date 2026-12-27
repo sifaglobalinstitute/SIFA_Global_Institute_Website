@@ -1680,3 +1680,34 @@ html body #studentDashboard .sifa-student-toolbar > div > :is(a,button) {display
 .sifa-staff-settings .settings-message[data-sifa-busy="true"]{display:flex;align-items:center;gap:8px}
 .sifa-staff-settings .settings-card [data-error="true"]{color:#8a2222}
 .sifa-staff-settings .settings-hero .eyebrow{color:#a4efbc!important}
+
+/* Shared telephone contact dialog */
+dialog.sifa-phone-dialog {
+  width:min(420px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  margin:auto;
+  padding:0;
+  border:1px solid #d6e3eb;
+  border-radius:16px;
+  background:#fff;
+  color:#102e52;
+  box-shadow:0 16px 48px #062a5240;
+  font:15px/1.5 Inter,Segoe UI,Arial,sans-serif;
+}
+dialog.sifa-phone-dialog::backdrop {background:#061a2dcc}
+.sifa-phone-dialog-content {padding:22px}
+.sifa-phone-dialog-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.sifa-phone-dialog-kicker {color:#16834c;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sifa-phone-dialog h2 {margin:3px 0 0;color:#062a52;font-size:22px;line-height:1.25}
+.sifa-phone-dialog-close {display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid #d5e1ea;border-radius:9px;background:#f4f8fb;color:#062a52;font:26px/1 Arial,sans-serif;cursor:pointer}
+.sifa-phone-dialog-hint {margin:14px 0 5px;color:#52677b;font-size:13px}
+.sifa-phone-dialog-number {margin:0;padding:10px 12px;border:1px solid #dce6ee;border-radius:9px;background:#f4f8fb;color:#062a52;font-size:clamp(19px,5vw,24px);font-weight:800;letter-spacing:.02em;text-align:center;overflow-wrap:anywhere;user-select:text}
+.sifa-phone-dialog-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.sifa-phone-dialog-actions button {min-width:0;min-height:44px;padding:9px 12px;border:1px solid #c8d7e6;border-radius:9px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.sifa-phone-dialog .sifa-phone-copy {background:#fff;color:#062a52}
+.sifa-phone-dialog .sifa-phone-call {border-color:#16834c;background:#16834c;color:#fff}
+.sifa-phone-dialog button:hover {filter:brightness(.96)}
+.sifa-phone-dialog button:focus-visible {outline:3px solid #1888c6;outline-offset:3px}
+.sifa-phone-dialog-status {min-height:1.5em;margin:8px 0 0;color:#17643b;font-size:13px;text-align:center}
+.sifa-phone-dialog-status:empty {display:none}
+@media(max-width:360px){.sifa-phone-dialog-content{padding:18px}.sifa-phone-dialog-actions button{padding-inline:7px;font-size:13px}}

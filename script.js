@@ -364,3 +364,97 @@ window.SIFAStaffPhoto = async function (client, userId, host) {
     host.append(img); return true;
   } catch (_) { return false; }
 };
+
+// Show a SIFA contact dialog before handing ordinary phone numbers to the device.
+(function initializeSifaPhoneDialog() {
+  const phonePattern = /^\+?[0-9][0-9().\s-]*$/;
+  let dialog;
+
+  function getPhoneLink(target) {
+    const anchor = target instanceof Element ? target.closest('a[href]') : null;
+    if (!anchor) return null;
+    const href = anchor.getAttribute('href') || '';
+    if (!/^tel:/i.test(href)) return null;
+
+    let number;
+    try { number = decodeURIComponent(href.slice(4)).trim(); }
+    catch (_) { return null; }
+    if (!phonePattern.test(number)) return null;
+
+    const digits = number.replace(/\D/g, '');
+    const digitsPattern = digits.split('').join('[\\s().-]*');
+    const visibleNumber = anchor.textContent.trim().match(new RegExp('\\+?\\s*' + digitsPattern));
+    const formattedNumber = {
+      '905372746944': '+90 537 274 6944',
+      '250782817643': '+250 782 817 643',
+      '250796965639': '+250 796 965 639'
+    }[digits];
+    return {href, number:visibleNumber?.[0]?.trim() || formattedNumber || number};
+  }
+
+  function createDialog() {
+    const element = document.createElement('dialog');
+    element.className = 'sifa-phone-dialog';
+    element.setAttribute('aria-labelledby', 'sifaPhoneTitle');
+    element.innerHTML = `
+      <div class="sifa-phone-dialog-content">
+        <div class="sifa-phone-dialog-heading">
+          <div><span class="sifa-phone-dialog-kicker">SIFA Global Institute</span><h2 id="sifaPhoneTitle">Contact SIFA</h2></div>
+          <button type="button" class="sifa-phone-dialog-close" aria-label="Close contact dialog">&times;</button>
+        </div>
+        <p class="sifa-phone-dialog-hint">Choose how to use this number.</p>
+        <p class="sifa-phone-dialog-number" dir="ltr"></p>
+        <div class="sifa-phone-dialog-actions">
+          <button type="button" class="sifa-phone-copy">Copy number</button>
+          <button type="button" class="sifa-phone-call">Call</button>
+        </div>
+        <p class="sifa-phone-dialog-status" role="status" aria-live="polite"></p>
+      </div>`;
+    document.body.append(element);
+
+    const number = element.querySelector('.sifa-phone-dialog-number');
+    const status = element.querySelector('.sifa-phone-dialog-status');
+    element.querySelector('.sifa-phone-dialog-close').addEventListener('click', () => element.close());
+    element.querySelector('.sifa-phone-copy').addEventListener('click', async () => {
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(number.textContent);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        const field = document.createElement('textarea');
+        field.value = number.textContent;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        try { copied = document.execCommand('copy'); }
+        catch (_) { copied = false; }
+        finally { field.remove(); }
+      }
+      status.textContent = copied ? 'Number copied.' : 'Copy unavailable. Select the number to copy it.';
+    });
+    element.querySelector('.sifa-phone-call').addEventListener('click', () => {
+      const href = element.dataset.phoneHref;
+      element.close();
+      window.location.href = href;
+    });
+    return element;
+  }
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const phone = getPhoneLink(event.target);
+    if (!phone) return;
+
+    event.preventDefault();
+    if (!dialog) dialog = createDialog();
+    dialog.querySelector('.sifa-phone-dialog-number').textContent = phone.number;
+    dialog.querySelector('.sifa-phone-dialog-status').textContent = '';
+    dialog.dataset.phoneHref = phone.href;
+    if (!dialog.open) dialog.showModal();
+  });
+})();

@@ -117,8 +117,20 @@
     form.reset(); const shown=await window.SIFAStaffPhoto?.(sb,owner,$('settingsAvatar'));
     return shown ? 'Profile photograph updated.' : 'Upload completed, but the preview could not be verified. Reload to check.';
   });
+  const photoRemoveConfirmation = $('photoRemoveConfirmation');
   $('removePhoto').addEventListener('click',()=>{
-    if(busy || blocked || !window.confirm('Remove your staff profile photograph?'))return;
+    if(busy || blocked)return;
+    notice('photoStatus','');
+    photoRemoveConfirmation.hidden=false;
+    $('confirmPhotoRemoval').focus();
+  });
+  $('cancelPhotoRemoval').addEventListener('click',()=>{
+    photoRemoveConfirmation.hidden=true;
+    $('removePhoto').focus();
+  });
+  $('confirmPhotoRemoval').addEventListener('click',()=>{
+    if(busy || blocked)return;
+    photoRemoveConfirmation.hidden=true;
     void action('photoStatus','Removing your photograph…',async()=>{
       const {data,error}=await bucket.remove([path()]); if(error)throw error;
       const avatar=$('settingsAvatar'); window.SIFAClearStaffPhoto?.(avatar); $('photoForm').reset();

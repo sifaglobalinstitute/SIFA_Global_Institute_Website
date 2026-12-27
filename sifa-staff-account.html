@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Staff Account Settings | SIFA Global Institute</title><link rel="stylesheet" href="styles.css"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Staff Account Settings | SIFA Global Institute</title><link rel="stylesheet" href="styles.css"><link rel="icon" type="image/png" href="assets/sifa-logo.png"><style>
 /* Staff settings only — SIFA navy, blue and green */
 body.sifa-staff-settings{background:#f3f7fa;color:#102033}
 .sifa-staff-settings main{width:min(1180px,94%);margin:auto;padding:24px 0 40px}
@@ -45,6 +45,12 @@ body.sifa-staff-settings{background:#f3f7fa;color:#102033}
 .sifa-staff-settings .settings-card p[role=status]:empty{display:none}
 .sifa-staff-settings .settings-card p[data-error=true]{color:#a22020}
 .sifa-staff-settings .settings-card p[data-error=false]:not(:empty){color:#17643b}
+.sifa-staff-settings .photo-remove-confirmation{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #d5e1ea;border-left:3px solid #16834c;border-radius:9px;background:#f4f8fb}
+.sifa-staff-settings .photo-remove-confirmation[hidden]{display:none}
+.sifa-staff-settings .photo-remove-confirmation p{margin:0;color:#062a52;font-size:13px;font-weight:700}
+.sifa-staff-settings .photo-remove-confirmation .settings-actions{gap:7px}
+.sifa-staff-settings .photo-remove-confirmation .btn{min-width:106px;min-height:42px}
+.sifa-staff-settings #photoStatus{margin:0}
 .sifa-staff-settings .settings-index{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
 .sifa-staff-settings .settings-index a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:white;border:1px solid #dce6ee;border-radius:8px;font-weight:700;font-size:13px;color:#0b4f8a;white-space:normal}
 .sifa-staff-settings .settings-index a:hover{background:#eaf3fa}
@@ -61,7 +67,7 @@ body.sifa-staff-settings{background:#f3f7fa;color:#102033}
     <nav class="settings-index" aria-label="Account settings sections"><a href="#staff-profile">Profile</a><a href="#staff-details">Personal details</a><a href="#staff-email">Email</a><a href="#staff-password">Password</a><a href="#staff-sessions">Sessions</a></nav>
     <article class="settings-card profile-card" id="staff-profile">
       <div class="identity"><div class="sifa-staff-avatar" id="settingsAvatar" aria-hidden="true">S</div><div><h2 id="settingsName">Staff member</h2><p id="settingsRole"></p><p id="settingsEmail"></p></div></div>
-      <form id="photoForm"><label>Profile photograph<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><small>Private staff photo · JPEG, PNG or WebP · Up to 8 MB</small><div class="settings-actions"><button class="btn btn-primary" type="submit">Save photo</button><button class="btn btn-secondary" type="button" id="removePhoto">Remove photo</button></div><p role="status" id="photoStatus"></p></form>
+      <form id="photoForm"><label>Profile photograph<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><small>Private staff photo · JPEG, PNG or WebP · Up to 8 MB</small><div class="settings-actions"><button class="btn btn-primary" type="submit">Save photo</button><button class="btn btn-secondary" type="button" id="removePhoto">Remove photo</button></div><div id="photoRemoveConfirmation" class="photo-remove-confirmation" role="group" aria-labelledby="photoRemovePrompt" hidden><p id="photoRemovePrompt">Remove your profile photo?</p><div class="settings-actions"><button class="btn btn-secondary" type="button" id="cancelPhotoRemoval" aria-describedby="photoRemovePrompt">Cancel</button><button class="btn btn-primary" type="button" id="confirmPhotoRemoval" aria-describedby="photoRemovePrompt">Remove photo</button></div></div><p role="status" id="photoStatus"></p></form>
     </article>
     <div class="settings-grid">
       <article class="settings-card" id="staff-details"><h2>Personal information</h2><form id="profileForm"><label>Full name / display name<input name="full_name" required minlength="2" maxlength="160" autocomplete="name"></label><label>Staff telephone (optional)<input name="staff_phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Country (optional)<input name="staff_country" maxlength="100" autocomplete="country-name"></label><small>Name is shared with your SIFA login. Telephone and country are staff-specific.</small><button class="btn btn-primary" type="submit">Save profile</button><p id="profileStatus" role="status"></p></form></article>
